@@ -310,8 +310,16 @@
   /* Luoghi da OpenStreetMap ancora senza misure: il giudizio per chi si muove viene dal tag wheelchair
      (yes → accessibile, limited → in parte). Per vista e udito OpenStreetMap non dice niente. */
   var OSM_GIUDIZIO = { yes: 'si', limited: 'parziale', no: 'no' };
+  /* Da dove arrivano i dati dei luoghi senza misure: OpenStreetMap o Google Maps (livello «google», stesso schema) */
+  function fonte(p) {
+    return p.verifica && p.verifica.livello === 'google' ? 'Google Maps' : 'OpenStreetMap';
+  }
+  function esterno(liv) {
+    return liv === 'osm' || liv === 'google';
+  }
+
   function soloOsm(p) {
-    return !!(p.osm && p.verifica && p.verifica.livello === 'osm' && p.misure.ingresso.gradini == null && p.misure.ingresso.rampa == null);
+    return !!(p.osm && p.verifica && (p.verifica.livello === 'osm' || p.verifica.livello === 'google') && p.misure.ingresso.gradini == null && p.misure.ingresso.rampa == null);
   }
 
   var cacheGiudizi = {};
@@ -524,7 +532,7 @@
   function verificaNode(p) {
     var v = verifica(p);
     if (p.stato === 'in-revisione') return el('span', { className: 'trust trust--old' }, [icon('#icon-clock'), el('span', { text: 'Scheda in revisione' })]);
-    if (v.livello === 'osm') return el('span', { className: 'trust trust--old' }, [icon('#icon-map'), el('span', { text: 'Secondo OpenStreetMap, non ancora misurato' })]);
+    if (esterno(v.livello)) return el('span', { className: 'trust trust--old' }, [icon('#icon-map'), el('span', { text: 'Secondo ' + fonte(p) + ', non ancora misurato' })]);
     if (v.scaduta) return el('span', { className: 'trust trust--old' }, [icon('#icon-clock'), el('span', { text: 'Da ricontrollare' })]);
     if (v.livello === 'sul-posto') return el('span', { className: 'trust trust--onsite' }, [icon('#icon-shield'), el('span', { text: 'Verificato sul posto' })]);
     return el('span', { className: 'trust' }, [icon('#icon-people'), el('span', { text: 'Segnalato dalla community' })]);
@@ -564,7 +572,7 @@
 
   function featuresNode(p, e, className) {
     if (soloOsm(p) && !ESIGENZE[e].sensi) {
-      return el('span', { className: className }, osmFatti(p).map(function (f) { return statusNode(f, 'Secondo OpenStreetMap'); }));
+      return el('span', { className: className }, osmFatti(p).map(function (f) { return statusNode(f, 'Secondo ' + fonte(p)); }));
     }
     return el('span', { className: className }, ESIGENZE[e].card.map(function (k) {
       var v = voce(k);
@@ -683,7 +691,7 @@
      tratteggiato (17 novembre): si distinguono anche senza colori e senza aprire il segnaposto */
   function pinIcon(g, liv) {
     return L.divIcon({
-      className: 'pin pin--' + g + (liv === 'sul-posto' ? ' pin--verificato' : liv === 'osm' ? ' pin--osm' : ''),
+      className: 'pin pin--' + g + (liv === 'sul-posto' ? ' pin--verificato' : esterno(liv) ? ' pin--osm' : ''),
       iconSize: null,
       html: '<span class="pin__drop"><svg class="pin__glyph" aria-hidden="true" focusable="false"><use href="' + ICONA_STATO[g] + '"/></svg></span>'
     });
@@ -1513,7 +1521,7 @@
     verdict.appendChild(el('span', {}, [
       el('strong', { text: GIUDIZIO[g] }),
       el('span', { className: 'summary__who', text: ' per ' + ESIGENZE[e].nome.toLowerCase() +
-        (soloOsm(p) && g !== 'nv' ? ', secondo OpenStreetMap' : '') })
+        (soloOsm(p) && g !== 'nv' ? ', secondo ' + fonte(p) : '') })
     ]));
     var aiuto = document.getElementById('per-chi-aiuto');
     if (aiuto) {
@@ -1523,7 +1531,8 @@
     box.textContent = '';
     /* Luoghi da OpenStreetMap ancora senza misure: in evidenza cosa dice la mappa, invece di quattro «da verificare» */
     if (soloOsm(p)) {
-      var OSM_TXT = { yes: ['si', 'Sì, secondo OpenStreetMap'], limited: ['parziale', 'In parte, secondo OpenStreetMap'], no: ['no', 'No, secondo OpenStreetMap'] };
+      var fx = ', secondo ' + fonte(p);
+      var OSM_TXT = { yes: ['si', 'Sì' + fx], limited: ['parziale', 'In parte' + fx], no: ['no', 'No' + fx] };
       [['Accesso in carrozzina', p.osm.wheelchair], ['Bagno accessibile', p.osm.toilets_wheelchair]].forEach(function (r) {
         var st = OSM_TXT[r[1]] || ['nv', 'Non indicato'];
         box.appendChild(el('li', { className: 'summary__item summary__item--' + st[0] }, [
@@ -1676,8 +1685,8 @@
       osmBox.hidden = !osm;
       if (osm) {
         var OSM_VAL = { yes: ['si', 'Sì'], limited: ['parziale', 'In parte'], no: ['no', 'No'] };
-        osmBox.appendChild(infoRow('OpenStreetMap: accesso in carrozzina', OSM_VAL[osm.wheelchair] || ['nv', 'Non indicato']));
-        osmBox.appendChild(infoRow('OpenStreetMap: bagno accessibile', OSM_VAL[osm.toilets_wheelchair] || ['nv', 'Non indicato']));
+        osmBox.appendChild(infoRow(fonte(p) + ': accesso in carrozzina', OSM_VAL[osm.wheelchair] || ['nv', 'Non indicato']));
+        osmBox.appendChild(infoRow(fonte(p) + ': bagno accessibile', OSM_VAL[osm.toilets_wheelchair] || ['nv', 'Non indicato']));
       }
     }
 
@@ -1721,7 +1730,10 @@
       trust.textContent = '';
       trust.appendChild(verificaNode(p));
       var dateBox = document.getElementById('detail-date');
-      dateBox.textContent = v.livello === 'osm'
+      dateBox.textContent = v.livello === 'google'
+        ? 'Secondo Google Maps l\'ingresso è accessibile in sedia a rotelle (controllato il ' + formatDate(v.data) +
+          '). Nessuno di noi l\'ha ancora misurato: se ci sei stato, proponi una correzione con le misure. '
+        : v.livello === 'osm'
         ? 'Dati di OpenStreetMap (© contributori di OpenStreetMap, licenza ODbL), importati il ' + formatDate(p.osm && p.osm.importato || v.data) +
           '. Nessuno di noi li ha ancora controllati: se ci sei stato, proponi una correzione con le misure. '
         : v.data
