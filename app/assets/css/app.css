@@ -3580,7 +3580,6 @@ img.review__avatar {
     background: none;
     box-shadow: none;
   }
-  .mappa-mappe .site-header .brand,
 }
 
 @media (min-width: 64em) {
@@ -3988,3 +3987,41 @@ button.menu-list__link--toggle {
 .mod-riepilogo__voce:hover { background: var(--color-navy); color: var(--color-white); }
 .mod-riepilogo__voce:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
 @media (min-width: 48em) { .mod-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* 8 dicembre 2026: sulla mappa del telefono logo e nome stanno al centro in alto, così non coprono i tasti + e − dello zoom */
+@media (max-width: 63.99em) {
+  .mappa-mappe .site-header .brand {
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + 0.6rem);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1001;
+    padding: 0.5rem 1.25rem 0.5rem 0.6rem;
+    border-radius: 999px;
+    background: var(--color-white);
+    box-shadow: var(--shadow-md);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: max-content;
+  }
+}
+
+/* legenda dell'«i»: pallini in una colonna fissa, testi tutti allineati */
+.mappa-tasti .map-legend li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+}
+.mappa-tasti .map-legend .map-legend__dot { justify-self: center; margin: 0; }
+
+/* scelta iniziale «Come ti muovi?»: la terza esigenza, da sola sull'ultima riga, sta al centro */
+.app .needs--ask .needs__options > .needs__option:last-child:nth-child(odd),
+.benvenuto__scelte > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc(50% - var(--space-xs) / 2);
+}

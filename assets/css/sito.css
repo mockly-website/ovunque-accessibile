@@ -4387,3 +4387,9 @@ main > .section .locali-box--blu h2::after {
 a, button, summary, label, input, select, textarea, [role="button"] { touch-action: manipulation; }
 
 /* Tema scuro (24 novembre) e alto contrasto (26 novembre 2026) tolti su richiesta dei titolari: il sito resta sempre color panna. */
+
+/* Web-app più in evidenza (8 dicembre 2026): la striscia sale subito sotto l'apertura, con una frase che dice a cosa serve */
+.app-home { padding-block: var(--space-lg); }
+.apps--breve .apps__logo { width: 3.5rem; height: 3.5rem; }
+.apps__frase { margin: 0; max-width: 40ch; font-size: var(--text-lg, 1.125rem); }
+.apps__frase strong { color: var(--color-beige); }
