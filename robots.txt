@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /app/moderazione.html
+
+Sitemap: https://ovunqueaccessibile.altervista.org/sitemap.xml
