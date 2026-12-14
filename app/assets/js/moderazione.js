@@ -213,7 +213,8 @@
         ['Verificate sul posto', conta(online, function (r) { return r.verifica_livello === 'sul-posto'; })],
         ['Dalla community', conta(online, function (r) { return r.verifica_livello === 'community'; })],
         ['Da OpenStreetMap', conta(online, function (r) { return r.verifica_livello === 'osm'; })],
-        ['Da Google Maps', conta(online, function (r) { return r.verifica_livello === 'google'; })]
+        ['Da Google Maps', conta(online, function (r) { return r.verifica_livello === 'google'; })],
+        ['Dai Comuni', conta(online, function (r) { return r.verifica_livello === 'comune'; })]
       ]));
       var oggi = new Date();
       var mesi = [];

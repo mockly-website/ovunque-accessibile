@@ -310,12 +310,14 @@
   /* Luoghi da OpenStreetMap ancora senza misure: il giudizio per chi si muove viene dal tag wheelchair
      (yes → accessibile, limited → in parte). Per vista e udito OpenStreetMap non dice niente. */
   var OSM_GIUDIZIO = { yes: 'si', limited: 'parziale', no: 'no' };
-  /* Da dove arrivano i dati dei luoghi senza misure: OpenStreetMap o Google Maps (livello «google», stesso schema) */
+  /* Da dove arrivano i dati dei luoghi senza misure: OpenStreetMap, Google Maps (livello «google») o il piano barriere del
+     Comune (livello «comune», con l'indirizzo del documento in osm.documento). Stesso schema per tutti. */
   function fonte(p) {
-    return p.verifica && p.verifica.livello === 'google' ? 'Google Maps' : 'OpenStreetMap';
+    var liv = p.verifica && p.verifica.livello;
+    return liv === 'google' ? 'Google Maps' : liv === 'comune' ? 'il Comune di ' + p.citta : 'OpenStreetMap';
   }
   function esterno(liv) {
-    return liv === 'osm' || liv === 'google';
+    return liv === 'osm' || liv === 'google' || liv === 'comune';
   }
 
   function soloOsm(p) {
@@ -742,7 +744,7 @@
 
   /* Segnaposto (14 dicembre 2026): due regole, che valgono anche senza vedere i colori.
      Forma e simbolo = si entra? Tondo con la spunta: sì. Rombo con il trattino: in parte.
-     Pieno o vuoto = è controllato? Pieno e grande: da una persona. Bianco e piccolo: dato di Google o OpenStreetMap. */
+     Pieno o vuoto = è controllato? Pieno e grande: da una persona. Bianco e piccolo: dato di Google, OpenStreetMap o del Comune. */
   function pinIcon(g, liv) {
     return L.divIcon({
       className: 'pin pin--' + g + (esterno(liv) ? ' pin--osm' : ''),
@@ -1618,7 +1620,7 @@
         var v = voce(k);
         var st = k === 'bagno' ? bagnoNoto(p, e) : v.valuta(p, e);
         if (st[0] !== 'nv') { if (k !== 'porta' || st[0] !== 'np') voceBreve(st, v.nome, v.nota(p)); }
-        else if (k === 'porta' || k === 'bagno') mancano.push(k);
+        else if (k === 'bagno' || (k === 'porta' && !(p.verifica && p.verifica.livello === 'comune'))) mancano.push(k);
       });
     } else {
       vociBreve(e).forEach(function (k) {
@@ -1755,6 +1757,9 @@
       var dateBox = document.getElementById('detail-date');
       dateBox.textContent = v.livello === 'google'
         ? 'Dato di Google Maps del ' + formatDate(v.data) + '. Nessuno di noi l\'ha ancora misurato.'
+        : v.livello === 'comune'
+        ? 'Dal piano del Comune di ' + p.citta + ' per eliminare le barriere (PEBA), ' + formatDate(v.data) +
+          '. Il Comune ha valutato solo l\'esterno e l\'ingresso. Nessuno di noi ha ancora misurato il luogo. '
         : v.livello === 'osm'
         ? 'Dati di OpenStreetMap (© contributori di OpenStreetMap, licenza ODbL) del ' + formatDate(p.osm && p.osm.importato || v.data) +
           '. Nessuno di noi li ha ancora misurati. '
@@ -1763,6 +1768,11 @@
           ? 'Ultima verifica: ' + formatDate(v.data) + '. Sono passati più di ' + SCADENZA_MESI + ' mesi: le informazioni potrebbero essere cambiate.'
           : 'Ultima verifica: ' + formatDate(v.data) + '.')
         : 'Non ancora verificato: le informazioni arrivano da una segnalazione.';
+      if (v.livello === 'comune' && p.osm && /^https:\/\//.test(p.osm.documento || '')) {
+        dateBox.appendChild(el('a', { href: p.osm.documento, rel: 'noopener', target: '_blank' }, [
+          document.createTextNode('Leggi il piano del Comune (PDF)'), el('span', { className: 'visually-hidden', text: ' (si apre in una nuova scheda)' })
+        ]));
+      }
       if (v.livello === 'osm' && p.osm && p.osm.ref) {
         dateBox.appendChild(el('a', { href: 'https://www.openstreetmap.org/' + p.osm.ref, rel: 'noopener', target: '_blank' }, [
           document.createTextNode('Vedi il luogo su OpenStreetMap'), el('span', { className: 'visually-hidden', text: ' (si apre in una nuova scheda)' })
