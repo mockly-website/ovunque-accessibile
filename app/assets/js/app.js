@@ -555,9 +555,23 @@
   function initRete() {
     var b = el('p', { className: 'rete-avviso', role: 'status', hidden: '' });
     document.body.appendChild(b);
+    var timer = 0;
+    var giro = 0;
+    function mostra(senza) {
+      b.hidden = !senza;
+      b.textContent = senza ? 'Senza connessione: vedi i luoghi e la mappa già salvati su questo telefono.' : '';
+    }
+    /* Safari a volte dice «offline» anche con la rete: prima dell'avviso si prova davvero
+       (HEAD: il service worker non risponde al posto della rete). Finché manca, si riprova ogni 20 secondi. */
     function aggiorna() {
-      b.hidden = navigator.onLine;
-      b.textContent = navigator.onLine ? '' : 'Senza connessione: vedi i luoghi e la mappa già salvati su questo telefono.';
+      var n = ++giro;
+      clearTimeout(timer);
+      if (navigator.onLine) return mostra(false);
+      fetch('manifest.webmanifest', { method: 'HEAD', cache: 'no-store' }).then(function () { return false; }, function () { return true; }).then(function (senza) {
+        if (n !== giro) return;
+        mostra(senza);
+        if (senza) timer = setTimeout(aggiorna, 20000);
+      });
     }
     window.addEventListener('online', aggiorna);
     window.addEventListener('offline', aggiorna);

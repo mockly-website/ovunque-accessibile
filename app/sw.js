@@ -5,11 +5,11 @@
      per vedere la mappa anche senza connessione; dalla copia se ha meno di 7 giorni, altrimenti dalla rete.
    - Mai in cache: dati e accesso (Supabase, la copia leggera dei luoghi la tiene api.js), altri siti.
    Cambiare VERSION a ogni rilascio per buttare le copie vecchie. */
-var VERSION = 'oa-app-bc0b4b52';
+var VERSION = 'oa-app-b00fdf9d';
 var SHELL = [
   './', 'index.html', 'luogo.html', 'accedi.html', 'registrati.html', 'password.html', 'segnala.html',
   'profilo.html', 'moderazione.html', 'privacy.html', 'bollino.html', 'locali.html', 'manifest.webmanifest',
-  'assets/css/app.css?v=adc51061', 'assets/js/config.js?v=a3754ed4', 'assets/js/api.js?v=d9c1d5a2', 'assets/js/app.js?v=35de853a',
+  'assets/css/app.css?v=57e2abdf', 'assets/js/config.js?v=a3754ed4', 'assets/js/api.js?v=d9c1d5a2', 'assets/js/app.js?v=a4b2a043',
   'assets/js/accesso.js?v=209771b2', 'assets/js/scheda.js?v=c383a8b2', 'assets/js/segnala.js?v=4ad6e646', 'assets/js/profilo.js?v=d79286f4',
   'assets/js/mappa.js?v=0edf7c2e', 'assets/js/moderazione.js?v=6e08260d', 'assets/js/bollino.js?v=28f9a403',
   'assets/vendor/supabase/supabase.js?v=2.117.3', 'assets/img/icon-192.png',

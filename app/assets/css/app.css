@@ -3988,6 +3988,7 @@ button.menu-list__link--toggle {
   font-size: var(--text-sm);
   text-align: center;
   box-shadow: var(--shadow-md);
+  pointer-events: none;
 }
 .rete-avviso[hidden] { display: none; }
 
