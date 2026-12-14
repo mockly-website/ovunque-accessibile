@@ -36,11 +36,18 @@
     /* le informazioni sull'app (che chi non ha accesso vede sotto) vanno nella loro pagina */
     $('app-info-posto').appendChild(document.querySelector('.profile-info'));
     initViste();
+    function valoreEsigenza() {
+      $('valore-esigenza').textContent = OA.scelta() ? OA.ESIGENZE[OA.esigenza()].nome : 'Da scegliere';
+    }
+    valoreEsigenza();
+    OA.onEsigenza(valoreEsigenza);
 
     initAvatar();
     api.profile().then(function (prof) {
       if (!prof) return;
-      $('profile-title').textContent = 'Ciao, ' + prof.nome_pubblico;
+      $('profile-title').textContent = prof.nome_pubblico;
+      $('valore-nome').textContent = prof.nome_pubblico;
+      $('valore-telefono').textContent = prof.telefono || '';
       $('name-form').elements.nome.value = prof.nome_pubblico;
       $('tel-form').elements.telefono.value = prof.telefono || '';
       show($('mod-card'), prof.ruolo !== 'utente');
@@ -57,6 +64,7 @@
       busy(telForm, true, 'Salvataggio…');
       api.updateProfile({ telefono: v || null }).then(function () {
         busy(telForm, false);
+        $('valore-telefono').textContent = v;
         message($('tel-note'), v ? 'Telefono salvato.' : 'Telefono tolto.', 'ok');
       }).catch(function (err) {
         busy(telForm, false);
@@ -74,7 +82,8 @@
       busy(nameForm, true, 'Salvataggio…');
       api.updateProfile({ nome_pubblico: v }).then(function (prof) {
         busy(nameForm, false);
-        $('profile-title').textContent = 'Ciao, ' + prof.nome_pubblico;
+        $('profile-title').textContent = prof.nome_pubblico;
+        $('valore-nome').textContent = prof.nome_pubblico;
         message($('name-note'), 'Nome salvato. Le recensioni già pubblicate mantengono il nome di quando le hai scritte.', 'ok');
       }).catch(function (err) {
         busy(nameForm, false);
@@ -165,18 +174,22 @@
      informazioni personali e informazioni sull'app sono «pagine» dentro profilo.html, aperte dall'indirizzo
      (#avvisi, #account…), così funzionano la freccia indietro del telefono e i link diretti. Aprendo una pagina il
      focus va al suo titolo; gli avvisi diventano «visti» solo quando si apre la loro pagina. */
-  var VISTE = ['profilo', 'avvisi', 'segnalazioni', 'preferiti', 'recensioni', 'account', 'app-info'];
+  var VISTE = ['profilo', 'preferiti', 'segnalazioni', 'recensioni', 'avvisi', 'esigenza', 'account', 'app-info'];
   function initViste() {
     var primo = true;
     function apri() {
       var nome = location.hash.slice(1);
       if (VISTE.indexOf(nome) === -1) nome = 'profilo';
-      VISTE.forEach(function (v) { show($('vista-' + v), v === nome); });
+      VISTE.forEach(function (v) { show($('vista-' + v), v === nome); $('vista-' + v).classList.toggle('vista--entra', !primo && v === nome); });
       var h = nome === 'profilo' ? $('profile-title') : $('vista-' + nome + '-titolo');
       document.title = (nome === 'profilo' ? 'Il tuo profilo' : h.textContent) + ' – Ovunque Accessibile';
       if (!primo || nome !== 'profilo') { h.focus(); window.scrollTo(0, 0); }
       primo = false;
-      if (nome === 'avvisi') A.segnaAvvisiVisti();
+      if (nome === 'avvisi') {
+        A.segnaAvvisiVisti();
+        if (/^\d+$/.test($('conta-avvisi').textContent)) conta('conta-avvisi', 0);
+        $('conta-avvisi').parentNode.classList.remove('riquadro--nuovi');
+      }
     }
     window.addEventListener('hashchange', apri);
     apri();
@@ -238,8 +251,9 @@
     ul.textContent = '';
     show(ul, lista.length > 0);
     show($('avvisi-vuoto'), !lista.length);
-    var nuovi = tutti.filter(function (a) { return a.nuovo; }).length;
-    conta('conta-avvisi', nuovi ? (nuovi === 1 ? '1 avviso nuovo' : nuovi + ' avvisi nuovi') : (tutti.length ? 'Nessun avviso nuovo' : 'Esito di segnalazioni, recensioni e richieste'));
+    var nuovi = location.hash === '#avvisi' ? 0 : tutti.filter(function (a) { return a.nuovo; }).length;
+    conta('conta-avvisi', nuovi);
+    $('conta-avvisi').parentNode.classList.toggle('riquadro--nuovi', nuovi > 0);
     lista.forEach(function (a) {
       var corpo = [
         el('span', { className: 'avviso__icona avviso__icona--' + a.tipo }, [icon(ICONA_AVVISO[a.tipo])]),
@@ -274,14 +288,13 @@
       var favs = r[2].map(function (id) { return byId[id]; }).filter(Boolean);
       show($('fav-empty'), !favs.length);
       favs.forEach(function (p) { favList.appendChild(OA.placeCard(p, 'h2')); });
-      conta('conta-preferiti', favs.length ? (favs.length === 1 ? '1 luogo salvato' : favs.length + ' luoghi salvati') : 'I luoghi che hai salvato');
+      conta('conta-preferiti', favs.length);
 
       var props = $('my-proposals');
       props.textContent = '';
       var ps = data.proposte || [];
       show($('proposals-empty'), !ps.length);
-      var attesa = ps.filter(function (x) { return x.stato === 'in-attesa'; }).length;
-      conta('conta-segnalazioni', ps.length ? (ps.length === 1 ? '1 inviata' : ps.length + ' inviate') + (attesa ? ' · ' + attesa + ' in attesa' : '') : 'Luoghi nuovi e correzioni');
+      conta('conta-segnalazioni', ps.length);
       ps.forEach(function (x) {
         var nome = x.dati && x.dati.nome ? x.dati.nome : 'Luogo';
         var link = x.stato === 'approvata' && x.place_id ? el('a', { href: 'luogo.html?id=' + encodeURIComponent(x.place_id), text: nome }) : document.createTextNode(nome);
@@ -309,7 +322,7 @@
       revs.textContent = '';
       var rs = data.recensioni || [];
       show($('reviews-mine-empty'), !rs.length);
-      conta('conta-recensioni', rs.length ? (rs.length === 1 ? '1 recensione' : rs.length + ' recensioni') : 'Cosa hai raccontato dei luoghi');
+      conta('conta-recensioni', rs.length);
       rs.forEach(function (rv) {
         var p = byId[rv.place_id];
         var nome = p ? p.nome : 'Luogo non più disponibile';

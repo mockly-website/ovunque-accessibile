@@ -419,7 +419,7 @@
     try { localStorage.setItem(STORAGE_KEY, e); } catch (err) { /* navigazione privata: resta solo per questa pagina */ }
     var params = new URLSearchParams(location.search);
     params.set('per', e);
-    history.replaceState(null, '', '?' + params.toString());
+    history.replaceState(null, '', '?' + params.toString() + location.hash);
     ascoltatori.forEach(function (fn) { fn(e); });
   }
 

@@ -242,7 +242,7 @@ html:has(> body.app) {
   height: 3px;
   border-radius: 0 3px 3px 0;
   background: var(--color-brand);
-  animation: oa-linea 2.5s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+  animation: oa-linea 2.5s 0.3s cubic-bezier(0.1, 0.7, 0.2, 1) both;   /* solo se la pagina tarda */
 }
 
 @keyframes oa-linea {
@@ -763,17 +763,17 @@ html:has(> body.app) {
    entra dal lato giusto (classi vt-avanti / vt-indietro su <html>, intro.js e app.js). Tendine che si aprono.
    ========================================================================== */
 
-/* Passaggio tra le pagine dell'app */
+/* Passaggio tra le pagine dell'app: breve (meno di 0,2 s). Barra in alto e barra in basso senza dissolvenza */
 @view-transition {
   navigation: auto;
 }
 
 ::view-transition-old(root) {
-  animation: oa-esce 0.16s ease-in both;
+  animation: oa-esce 0.08s linear both;
 }
 
 ::view-transition-new(root) {
-  animation: oa-entra 0.28s var(--ease-out) both;
+  animation: oa-entra 0.16s var(--ease-out) both;
 }
 
 @keyframes oa-esce {
@@ -785,9 +785,11 @@ html:has(> body.app) {
 @keyframes oa-entra {
   from {
     opacity: 0;
-    transform: translateY(0.75rem);
+    transform: translateY(0.5rem);
   }
 }
+
+::view-transition-group(*) { animation-duration: 0.18s; }
 
 /* Tendine che si aprono con un leggero scorrimento */
 .app details[open] > :not(summary) {
@@ -813,46 +815,46 @@ html:has(> body.app) {
 
 /* Pagina nuova che entra dal lato della scheda scelta (classi messe da intro.js e app.js) */
 .vt-avanti::view-transition-old(root) {
-  animation: oa-esce-sinistra 0.22s ease-in both;
+  animation: oa-esce-sinistra 0.1s linear both;
 }
 
 .vt-avanti::view-transition-new(root) {
-  animation: oa-entra-destra 0.32s var(--ease-out) both;
+  animation: oa-entra-destra 0.18s var(--ease-out) both;
 }
 
 .vt-indietro::view-transition-old(root) {
-  animation: oa-esce-destra 0.22s ease-in both;
+  animation: oa-esce-destra 0.1s linear both;
 }
 
 .vt-indietro::view-transition-new(root) {
-  animation: oa-entra-sinistra 0.32s var(--ease-out) both;
+  animation: oa-entra-sinistra 0.18s var(--ease-out) both;
 }
 
 @keyframes oa-entra-destra {
   from {
     opacity: 0;
-    transform: translateX(2.5rem);
+    transform: translateX(1.25rem);
   }
 }
 
 @keyframes oa-entra-sinistra {
   from {
     opacity: 0;
-    transform: translateX(-2.5rem);
+    transform: translateX(-1.25rem);
   }
 }
 
 @keyframes oa-esce-sinistra {
   to {
     opacity: 0;
-    transform: translateX(-2.5rem);
+    transform: translateX(-1.25rem);
   }
 }
 
 @keyframes oa-esce-destra {
   to {
     opacity: 0;
-    transform: translateX(2.5rem);
+    transform: translateX(1.25rem);
   }
 }
 
@@ -2360,7 +2362,9 @@ textarea.input {
   margin-top: var(--space-xl);
 }
 
-#profile-main:not([hidden]) ~ .profile-info .profile-info__guest {
+#profile-main .profile-info { margin-top: 0; }
+
+#profile-main .profile-info__guest {
   display: none;
 }
 
@@ -2399,10 +2403,6 @@ textarea.input {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-muted);
-}
-
-#profile-main > nav:first-of-type .menu-list__heading {
-  margin-top: 0;
 }
 
 .app .menu-list__sub {
@@ -3469,11 +3469,6 @@ img.review__avatar {
   gap: var(--space-md);
 }
 
-.profilo-esci {
-  margin: var(--space-md) 0 0;
-  text-align: center;
-}
-
 .avvisi__list.card {
   padding: var(--space-xs);
 }
@@ -3482,6 +3477,69 @@ img.review__avatar {
   display: none;
 }
 
+
+/* Profilo (14 dicembre 2026): chi sei, quattro riquadri con i numeri, un elenco solo di impostazioni */
+.profilo-testa .avatar--grande { width: 4.25rem; height: 4.25rem; font-size: 1.75rem; }
+.profilo-testa__testo { flex: 1 1 auto; }
+.profilo-testa > .btn { flex: none; }
+
+.riquadri {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.riquadro {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-xs);
+  height: 100%;
+  padding: var(--space-md);
+  border-radius: 1.25rem;
+  background: var(--color-white);
+  color: var(--color-navy);
+  box-shadow: 0 1px 2px rgba(22, 40, 65, 0.06), 0 4px 16px rgba(22, 40, 65, 0.05);
+  text-decoration: none;
+}
+
+.riquadro:hover { background: var(--color-sky); }
+.riquadro:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.riquadro__n { font-family: var(--font-heading); font-size: 1.75rem; font-weight: 600; line-height: 1.1; }
+.riquadro .icon { width: 1.5rem; height: 1.5rem; color: var(--color-brand); }
+.riquadro__nome { grid-column: 1 / -1; font-weight: 700; line-height: 1.25; }
+.riquadro--nuovi { background: var(--color-navy); color: var(--color-white); }
+.riquadro--nuovi:hover { background: var(--color-brand); }
+.riquadro--nuovi .icon { color: inherit; }
+
+@media (min-width: 40em) {
+  .riquadri:not(.riquadri--contatti) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Valore attuale a destra della voce («Carrozzina manuale») */
+.menu-list__valore { font-weight: 400; flex: 0 1 auto; min-width: 0; color: var(--color-muted); text-align: right; overflow-wrap: anywhere; line-height: 1.25; }
+button.menu-list__link { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+button.menu-list__link:hover { background: var(--color-card); }
+
+/* Dati personali: una voce per riga, si apre solo quella che serve */
+.voce > summary { list-style: none; cursor: pointer; }
+.voce > summary::-webkit-details-marker { display: none; }
+.voce[open] > summary .menu-list__chevron { transform: none; }
+.voce__corpo { padding: var(--space-2xs) var(--space-md) var(--space-lg); }
+
+/* Contatti: riquadri piccoli, icona e nome */
+.riquadri--contatti { grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr)); margin-top: var(--space-md); }
+.riquadri--contatti .riquadro { grid-template-columns: 1fr; justify-items: center; padding: var(--space-sm) var(--space-2xs); font-weight: 700; }
+.profile-info__recapiti { margin: var(--space-md) 0 0; text-align: center; overflow-wrap: anywhere; }
+
+.vista--entra { animation: oa-entra 0.16s var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vista--entra { animation: none; }
+}
 
 /* Telefono in orizzontale e schermi bassi (17 novembre): la barra in alto scorre via con la pagina e quella delle
    schede in basso diventa una riga sottile (icona accanto al nome), così resta spazio per il contenuto */

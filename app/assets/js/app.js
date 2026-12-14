@@ -411,7 +411,7 @@
           sessionStorage.setItem('oa-verso', i > cur ? 'avanti' : 'indietro');
           sessionStorage.setItem('oa-viaggio', JSON.stringify({ a: i, t: Date.now() }));
         } catch (e) { /* niente */ }
-        if (anima && BARRA.matches) viaggio(cur, i, 320);
+        if (anima && BARRA.matches) viaggio(cur, i, 180);
       });
     });
 

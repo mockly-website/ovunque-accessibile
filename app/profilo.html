@@ -18,13 +18,13 @@
   <link rel="preload" href="../assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script src="../assets/js/intro.js?v=d0242569"></script>
   <link rel="stylesheet" href="../assets/css/sito.css?v=2772a3e2">
-  <link rel="stylesheet" href="assets/css/app.css?v=0980603d">
+  <link rel="stylesheet" href="assets/css/app.css?v=1946a9ea">
   <script src="assets/js/config.js?v=a3754ed4" defer></script>
   <script src="assets/vendor/supabase/supabase.js?v=2.117.3" defer></script>
-  <script src="../assets/js/oa-core.js?v=e533f70c" defer></script>
+  <script src="../assets/js/oa-core.js?v=b4f97d8b" defer></script>
   <script src="assets/js/api.js?v=d9c1d5a2" defer></script>
-  <script src="assets/js/app.js?v=a4b2a043" defer></script>
-  <script src="assets/js/profilo.js?v=d79286f4" defer></script>
+  <script src="assets/js/app.js?v=40d9665a" defer></script>
+  <script src="assets/js/profilo.js?v=44cd4aad" defer></script>
 </head>
 <body class="app" data-page="profilo">
   <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -117,6 +117,7 @@
       </section>
 
       <div id="profile-main" hidden>
+        <p id="activity-note" class="notice" role="status" tabindex="-1" hidden></p>
         <section id="vista-profilo" class="vista stack" aria-labelledby="profile-title">
           <div class="profilo-testa">
             <span id="avatar-box" class="avatar avatar--grande" aria-hidden="true"></span>
@@ -124,31 +125,34 @@
               <h1 id="profile-title" tabindex="-1">Il tuo profilo</h1>
               <p id="profilo-email" class="place__meta"></p>
             </div>
+            <a class="btn btn--secondary btn--small" href="#account">Modifica<span class="visually-hidden"> i dati personali</span></a>
           </div>
-          <p id="activity-note" class="notice" role="status" tabindex="-1" hidden></p>
 
-          <nav aria-labelledby="attivita-title">
-            <h2 id="attivita-title" class="menu-list__heading">La tua attività</h2>
-            <ul class="menu-list" role="list">
-              <li><a class="menu-list__link" href="#avvisi"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-bell"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Avvisi</span><span class="menu-list__sub" id="conta-avvisi">Esito di segnalazioni, recensioni e richieste</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
-              <li><a class="menu-list__link" href="#segnalazioni"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-pin"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Le tue segnalazioni</span><span class="menu-list__sub" id="conta-segnalazioni">Luoghi nuovi e correzioni</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
-              <li><a class="menu-list__link" href="#preferiti"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-heart"/></svg></span><span class="menu-list__text"><span class="menu-list__title">I tuoi preferiti</span><span class="menu-list__sub" id="conta-preferiti">I luoghi che hai salvato</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
-              <li><a class="menu-list__link" href="#recensioni"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-edit"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Le tue recensioni</span><span class="menu-list__sub" id="conta-recensioni">Cosa hai raccontato dei luoghi</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
+          <nav aria-label="La tua attività">
+            <ul class="riquadri" role="list">
+              <li><a class="riquadro" href="#preferiti"><span class="riquadro__n" id="conta-preferiti">–</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-heart"/></svg><span class="riquadro__nome">Preferiti</span></a></li>
+              <li><a class="riquadro" href="#segnalazioni"><span class="riquadro__n" id="conta-segnalazioni">–</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-pin"/></svg><span class="riquadro__nome">Segnalazioni</span></a></li>
+              <li><a class="riquadro" href="#recensioni"><span class="riquadro__n" id="conta-recensioni">–</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-edit"/></svg><span class="riquadro__nome">Recensioni</span></a></li>
+              <li><a class="riquadro" href="#avvisi"><span class="riquadro__n" id="conta-avvisi">–</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-bell"/></svg><span class="riquadro__nome">Avvisi nuovi</span></a></li>
             </ul>
           </nav>
 
-          <nav aria-labelledby="shortcut-title">
-            <h2 id="shortcut-title" class="menu-list__heading">Per te</h2>
+          <nav aria-label="Impostazioni">
             <ul class="menu-list" role="list">
-              <li id="mod-card" hidden><a class="menu-list__link" href="moderazione.html"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-shield"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Moderazione</span><span class="menu-list__sub">Segnalazioni e recensioni in attesa</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
-              <li><a class="menu-list__link" href="locali.html"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-store"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Hai un locale o un negozio?</span><span class="menu-list__sub">Gestisci la scheda, verifica sul posto, QR</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
+              <li><a class="menu-list__link" href="#esigenza"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-wheelchair"/></svg></span><span class="menu-list__text"><span class="menu-list__title">La tua esigenza</span></span><span id="valore-esigenza" class="menu-list__valore"></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
+              <li id="mod-card" hidden><a class="menu-list__link" href="moderazione.html"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-shield"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Moderazione</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
+              <li><a class="menu-list__link" href="locali.html"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-store"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Il tuo locale</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
+              <li><a class="menu-list__link" href="#app-info"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-globe"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Informazioni e contatti</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
+              <li><button id="logout-btn" class="menu-list__link" type="button"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-logout"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Esci</span></span></button></li>
             </ul>
           </nav>
+        </section>
 
-          <section class="card" aria-labelledby="needs-title">
-          <h2 id="needs-title" class="visually-hidden">La tua esigenza</h2>
+        <section id="vista-esigenza" class="vista stack" aria-labelledby="vista-esigenza-titolo" hidden>
+          <a class="indietro" href="#profilo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg>Profilo</a>
+          <h1 id="vista-esigenza-titolo" tabindex="-1">La tua esigenza</h1>
           <fieldset class="needs" id="come-ti-muovi">
-            <legend class="needs__legend">La tua esigenza</legend>
+            <legend class="visually-hidden">La tua esigenza</legend>
             <p class="needs__help">Scegli la tua esigenza: i giudizi cambiano in base a quella.</p>
             <div class="needs__options">
               <div class="needs__option"><input type="radio" id="need-manuale" name="esigenza" value="manuale"><label for="need-manuale"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-wheelchair"/></svg>Carrozzina manuale</label></div>
@@ -159,17 +163,6 @@
           </fieldset>
           <p class="field__help">La scelta resta salvata nel tuo account e vale su tutti i tuoi dispositivi.</p>
         </section>
-          <nav aria-labelledby="account-menu-title">
-            <h2 id="account-menu-title" class="menu-list__heading">Account e app</h2>
-            <ul class="menu-list" role="list">
-              <li><a class="menu-list__link" href="#account"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-user"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Informazioni personali</span><span class="menu-list__sub">Nome, foto, telefono, email e password</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
-              <li><a class="menu-list__link" href="#app-info"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-globe"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Informazioni sull'app</span><span class="menu-list__sub">Privacy, contatti, il sito</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
-            </ul>
-          </nav>
-
-          <p class="profilo-esci"><button id="logout-btn" class="btn btn--secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-logout"/></svg>Esci</button></p>
-        </section>
-
         <section id="vista-avvisi" class="vista stack" aria-labelledby="vista-avvisi-titolo" hidden>
           <a class="indietro" href="#profilo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg>Profilo</a>
           <h1 id="vista-avvisi-titolo" tabindex="-1">Avvisi</h1>
@@ -196,9 +189,10 @@
         </section>
         <section id="vista-account" class="vista stack" aria-labelledby="vista-account-titolo" hidden>
           <a class="indietro" href="#profilo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg>Profilo</a>
-          <h1 id="vista-account-titolo" tabindex="-1">Informazioni personali</h1>
-          <section class="card" aria-labelledby="foto-title">
-            <h2 id="foto-title" class="card__title">Foto profilo</h2>
+          <h1 id="vista-account-titolo" tabindex="-1">Dati personali</h1>
+          <ul class="menu-list" role="list">
+            <li><details class="voce" name="dati"><summary class="menu-list__link"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-camera"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Foto profilo</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></summary>
+            <div class="voce__corpo">
             <div class="profilo-foto">
               <span id="avatar-box-2" class="avatar avatar--grande" aria-hidden="true"></span>
               <div class="profilo-testa__azioni">
@@ -209,10 +203,9 @@
             </div>
             <p id="avatar-note" class="place__meta" role="status"></p>
             <p class="field__help">Si vede accanto alle tue recensioni.</p>
-          </section>
-
-          <section class="card" aria-labelledby="name-title">
-            <h2 id="name-title" class="card__title">Nome pubblico</h2>
+            </div></details></li>
+            <li><details class="voce" name="dati"><summary class="menu-list__link"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-user"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Nome</span></span><span id="valore-nome" class="menu-list__valore"></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></summary>
+            <div class="voce__corpo">
             <p id="name-note" class="notice" role="status" hidden></p>
             <form id="name-form" class="stack" novalidate>
               <div class="field">
@@ -222,10 +215,9 @@
               </div>
               <button class="btn btn--secondary btn--small" type="submit">Salva il nome</button>
             </form>
-          </section>
-
-          <section class="card" aria-labelledby="tel-title">
-            <h2 id="tel-title" class="card__title">Telefono</h2>
+            </div></details></li>
+            <li><details class="voce" name="dati"><summary class="menu-list__link"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Telefono</span></span><span id="valore-telefono" class="menu-list__valore"></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></summary>
+            <div class="voce__corpo">
             <p id="tel-note" class="notice" role="status" hidden></p>
             <form id="tel-form" class="stack" novalidate>
               <div class="field">
@@ -235,10 +227,9 @@
               </div>
               <button class="btn btn--secondary btn--small" type="submit">Salva il telefono</button>
             </form>
-          </section>
-
-          <section class="card" aria-labelledby="account-title">
-            <h2 id="account-title" class="card__title">Email e password</h2>
+            </div></details></li>
+            <li><details class="voce" name="dati"><summary class="menu-list__link"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-lock"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Email e password</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></summary>
+            <div class="voce__corpo">
             <p>Email: <strong id="account-email"></strong></p>
             <p id="password-note" class="notice" role="status" hidden></p>
             <form id="password-form" class="stack" novalidate>
@@ -252,35 +243,37 @@
               </div>
               <button class="btn btn--secondary btn--small" type="submit">Salva la password</button>
             </form>
-          </section>
-
-          <section class="card" aria-labelledby="dati-title">
-            <h2 id="dati-title" class="card__title">I tuoi dati</h2>
+            </div></details></li>
+            <li><details class="voce" name="dati"><summary class="menu-list__link"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-download"/></svg></span><span class="menu-list__text"><span class="menu-list__title">I tuoi dati</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></summary>
+            <div class="voce__corpo">
             <p id="account-note" class="notice" role="status" hidden></p>
             <div class="btn-row">
               <button id="export-btn" class="btn btn--secondary btn--small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-download"/></svg>Scarica i miei dati</button>
               <button id="delete-btn" class="btn btn--danger btn--small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-trash"/></svg>Elimina l'account</button>
             </div>
-          </section>
+            </div></details></li>
+          </ul>
         </section>
         <section id="vista-app-info" class="vista stack" aria-labelledby="vista-app-info-titolo" hidden>
           <a class="indietro" href="#profilo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg>Profilo</a>
-          <h1 id="vista-app-info-titolo" tabindex="-1">Informazioni sull'app</h1>
+          <h1 id="vista-app-info-titolo" tabindex="-1">Informazioni e contatti</h1>
           <div id="app-info-posto"></div>
         </section>
       </div>
-      <nav class="profile-info" aria-labelledby="info-title">
-        <h2 id="info-title" class="menu-list__heading">Informazioni</h2>
+      <nav class="profile-info" aria-label="Informazioni e contatti">
         <ul class="menu-list" role="list">
           <li class="profile-info__guest"><a class="menu-list__link" href="locali.html"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-store"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Per i locali</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
+          <li><a class="menu-list__link" href="../"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-home"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Il sito</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
           <li><a class="menu-list__link" href="privacy.html"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-lock"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Privacy dell'app</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
-          <li><a class="menu-list__link" href="../"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-home"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Il sito</span><span class="menu-list__sub">Come funziona, chi siamo</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
-          <li><a class="menu-list__link" href="mailto:ovunqueaccessibile@gmail.com"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-mail"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Scrivici</span><span class="menu-list__sub">ovunqueaccessibile@gmail.com</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
-          <li><a class="menu-list__link" href="https://wa.me/393518332819"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"/></svg></span><span class="menu-list__text"><span class="menu-list__title">WhatsApp</span><span class="menu-list__sub">351 833 2819</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
-          <li><a class="menu-list__link" href="tel:+393518332819"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Chiamaci</span><span class="menu-list__sub">351 833 2819</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
-          <li><a class="menu-list__link" href="https://www.instagram.com/ovunque_accessibile"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-instagram"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Instagram</span><span class="menu-list__sub">@ovunque_accessibile</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
-          <li><a class="menu-list__link" href="https://www.facebook.com/profile.php?id=61592189935247"><span class="menu-list__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-facebook"/></svg></span><span class="menu-list__text"><span class="menu-list__title">Facebook</span><span class="menu-list__sub">@ovunque_accessibile</span></span><svg class="icon menu-list__chevron" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></a></li>
         </ul>
+        <ul class="riquadri riquadri--contatti" role="list">
+          <li><a class="riquadro" href="mailto:ovunqueaccessibile@gmail.com"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-mail"/></svg><span>Email</span></a></li>
+          <li><a class="riquadro" href="https://wa.me/393518332819"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"/></svg><span>WhatsApp</span></a></li>
+          <li><a class="riquadro" href="tel:+393518332819"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"/></svg><span>Telefono</span></a></li>
+          <li><a class="riquadro" href="https://www.instagram.com/ovunque_accessibile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-instagram"/></svg><span>Instagram</span></a></li>
+          <li><a class="riquadro" href="https://www.facebook.com/profile.php?id=61592189935247"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-facebook"/></svg><span>Facebook</span></a></li>
+        </ul>
+        <p class="profile-info__recapiti">ovunqueaccessibile@gmail.com<br>351 833 2819</p>
         <p class="profile-info__credits">© 2026 Ovunque Accessibile · Realizzata da <a href="https://mockly.it">Mockly<span class="visually-hidden"> (sito esterno)</span></a></p>
       </nav>
 
