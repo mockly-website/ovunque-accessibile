@@ -1862,10 +1862,10 @@ textarea.input {
     margin-right: 0.2rem;
   }
 
-  /* Scheda: indicazioni a tutta riga, poi tre riquadri (preferiti, titolare, correzione) */
+  /* Scheda: indicazioni a tutta riga, poi due riquadri (preferiti, correzione) */
   .app .detail__actions {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-xs);
   }
 
@@ -3579,8 +3579,35 @@ img.review__avatar {
     border: 0;
     background: none;
     box-shadow: none;
+    /* la fascia è invisibile ma stava sopra ai tasti della mappa e si prendeva i tocchi (14 dicembre 2026) */
+    pointer-events: none;
   }
+
+  .mappa-mappe .site-header a,
+  .mappa-mappe .site-header button,
+  .mappa-mappe .site-header .app-nav { pointer-events: auto; }
 }
+
+/* Messaggi della posizione, in alto sulla mappa: spariscono da soli */
+.map-avviso {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 4.75rem);
+  left: 4.25rem;
+  right: 4.25rem;
+  z-index: 1001;
+  margin: 0 auto;
+  max-width: 24rem;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-navy);
+  color: var(--color-white);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+
+.map-avviso:empty { padding: 0; }
 
 @media (min-width: 64em) {
   .mappa-mappe .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 1002; }

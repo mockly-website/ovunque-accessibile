@@ -532,7 +532,7 @@
   function verificaNode(p) {
     var v = verifica(p);
     if (p.stato === 'in-revisione') return el('span', { className: 'trust trust--old' }, [icon('#icon-clock'), el('span', { text: 'Scheda in revisione' })]);
-    if (esterno(v.livello)) return el('span', { className: 'trust trust--old' }, [icon('#icon-map'), el('span', { text: 'Secondo ' + fonte(p) + ', non ancora misurato' })]);
+    if (esterno(v.livello)) return el('span', { className: 'trust trust--old' }, [icon('#icon-map'), el('span', { text: 'Secondo ' + fonte(p) })]);
     if (v.scaduta) return el('span', { className: 'trust trust--old' }, [icon('#icon-clock'), el('span', { text: 'Da ricontrollare' })]);
     if (v.livello === 'sul-posto') return el('span', { className: 'trust trust--onsite' }, [icon('#icon-shield'), el('span', { text: 'Verificato sul posto' })]);
     return el('span', { className: 'trust' }, [icon('#icon-people'), el('span', { text: 'Segnalato dalla community' })]);
@@ -562,22 +562,21 @@
     return km < 1 ? 'a ' + Math.max(10, Math.round(km * 100) * 10) + ' m' : 'a ' + (km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)) + ' km';
   }
 
-  /* Cosa dice OpenStreetMap, per i luoghi senza misure: [stato, testo] */
-  var OSM_STATO = { yes: ['si', 'sì'], limited: ['parziale', 'in parte'], no: ['no', 'no'] };
-  function osmFatti(p) {
-    var a = OSM_STATO[p.osm.wheelchair] || ['nv', 'non indicato'];
-    var b = OSM_STATO[p.osm.toilets_wheelchair] || ['nv', 'non indicato'];
-    return [[a[0], 'In carrozzina: ' + a[1]], [b[0], 'Bagno accessibile: ' + b[1]]];
-  }
-
+  /* Voci della card: solo quelle che si sanno (14 dicembre 2026, richiesta dei titolari: schede più semplici).
+     Per i luoghi senza misure il giudizio e la fonte sono già nelle etichette in alto: resta il bagno, se indicato */
+  var OSM_BAGNO = { yes: ['si', 'Bagno accessibile'], limited: ['parziale', 'Bagno accessibile in parte'], no: ['no', 'Nessun bagno accessibile'] };
   function featuresNode(p, e, className) {
+    var note;
     if (soloOsm(p) && !ESIGENZE[e].sensi) {
-      return el('span', { className: className }, osmFatti(p).map(function (f) { return statusNode(f, 'Secondo ' + fonte(p)); }));
+      note = [OSM_BAGNO[p.osm.toilets_wheelchair]].filter(Boolean).map(function (f) { return statusNode(f); });
+    } else {
+      note = ESIGENZE[e].card.map(function (k) {
+        var v = voce(k);
+        var st = v.valuta(p, e);
+        return st[0] === 'nv' ? null : statusNode(st, v.nome);
+      }).filter(Boolean);
     }
-    return el('span', { className: className }, ESIGENZE[e].card.map(function (k) {
-      var v = voce(k);
-      return statusNode(v.valuta(p, e), v.nome);
-    }));
+    return note.length ? el('span', { className: className }, note) : null;
   }
 
   /* Card di un luogo (elenco della mappa e home). onShow: pulsante "Mostra sulla mappa"; km: distanza da chi cerca */
@@ -922,14 +921,23 @@
         L.DomEvent.disableScrollPropagation(box);
 
         var me = null;
+        /* Messaggio breve: nella web-app si vede sulla mappa e sparisce da solo (prima lo sentiva solo chi usa lo
+           screen reader, e il pulsante sembrava rotto) */
+        var via = null;
+        function dici(t) {
+          if (!status) return;
+          status.textContent = t;
+          clearTimeout(via);
+          via = setTimeout(function () { status.textContent = ''; }, 9000);
+        }
         api.locate = locate;
         near.addEventListener('click', locate);
         function locate() {
           if (!navigator.geolocation) {
-            if (status) status.textContent = 'Il tuo browser non permette di trovare la posizione.';
+            dici('Il tuo browser non permette di trovare la posizione.');
             return;
           }
-          if (status) status.textContent = 'Cerco la tua posizione…';
+          dici('Cerco la tua posizione…');
           navigator.geolocation.getCurrentPosition(function (pos) {
             var ll = [pos.coords.latitude, pos.coords.longitude];
             if (me) me.remove();
@@ -937,15 +945,17 @@
             map.setView(ll, 14);
             /* resta solo in questa scheda del browser (sessionStorage), mai inviata: serve per «a 300 m da te» */
             try { sessionStorage.setItem('oa-posizione', JSON.stringify({ lat: ll[0], lng: ll[1], t: Date.now() })); } catch (e) { /* niente */ }
-            if (status) status.textContent = onLocate ? 'Mappa centrata sulla tua posizione. L\'elenco è in ordine di distanza.' : 'Mappa centrata sulla tua posizione.';
+            dici(onLocate ? 'Mappa centrata sulla tua posizione. L\'elenco è in ordine di distanza.' : 'Mappa centrata sulla tua posizione.');
             if (onLocate) onLocate(ll[0], ll[1]);
-          }, function () {
-            if (status) status.textContent = 'Non è stato possibile trovare la tua posizione. Controlla i permessi del browser.';
-          }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+          }, function (err) {
+            dici(err && err.code === 1
+              ? 'La posizione è bloccata. Consentila al browser nelle impostazioni del telefono, poi riprova.'
+              : 'Non riusciamo a trovare la tua posizione. Riprova tra poco.');
+          }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 });
         }
         all.addEventListener('click', function () {
           italia(map);
-          if (status) status.textContent = 'Mappa di tutta Italia.';
+          dici('Mappa di tutta Italia.');
         });
         return box;
       }
@@ -1045,9 +1055,13 @@
     var mapBox = document.getElementById('explore-map');
     if (!form || !list) return;
 
+    /* Campi tenuti da parte subito: la web-app li sposta fuori dal modulo (pannello della mappa) e Safari di iOS 27
+       non li trova più in form.elements, anche con l'attributo «form» (14 dicembre 2026: mappa vuota su iPhone) */
+    var campoQ = form.elements.q;
+    var campoCat = form.elements.cat;
     var params = new URLSearchParams(location.search);
-    form.elements.q.value = params.get('q') || '';
-    form.elements.cat.value = params.get('cat') || '';
+    campoQ.value = params.get('q') || '';
+    campoCat.value = params.get('cat') || '';
     params.getAll('f').forEach(function (f) {
       var box = form.querySelector('input[name="f"][value="' + CSS.escape(f) + '"]');
       if (box) box.checked = true;
@@ -1203,8 +1217,8 @@
 
     function render(updateUrl, keepView) {
       var e = esigenza();
-      var q = form.elements.q.value.trim();
-      var cat = form.elements.cat.value;
+      var q = campoQ.value.trim();
+      var cat = campoCat.value;
       var filters = selected();
       /* «Filtri e tipo di luogo» (tendina): quanti sono attivi */
       var attivi = filters.length + (cat ? 1 : 0);
@@ -1278,11 +1292,11 @@
 
     /* Luoghi dell'area della mappa (senza testo da cercare) */
     function caricaArea() {
-      if (ricerca || form.elements.q.value.trim()) return;
+      if (ricerca || campoQ.value.trim()) return;
       var r = map ? riquadro(map) : { sud: 35, ovest: 6, nord: 48, est: 19, passo: 0.5 };
       var mio = ++giro;
       list.setAttribute('aria-busy', 'true');
-      luoghiArea(r, form.elements.cat.value, ESIGENZE[esigenza()].sensi).then(function (x) {
+      luoghiArea(r, campoCat.value, ESIGENZE[esigenza()].sensi).then(function (x) {
         if (mio !== giro) return;
         area = x;
         render(false, true);
@@ -1291,7 +1305,7 @@
 
     /* Ricerca per testo sul server; adatta: la mappa si sposta sui risultati */
     function cerca(adatta) {
-      var q = form.elements.q.value.trim();
+      var q = campoQ.value.trim();
       var mio = ++giro;
       if (!q) {
         ricerca = null;
@@ -1301,7 +1315,7 @@
         return;
       }
       list.setAttribute('aria-busy', 'true');
-      cercaLuoghi(q, form.elements.cat.value).then(function (x) {
+      cercaLuoghi(q, campoCat.value).then(function (x) {
         if (mio !== giro) return;
         ricerca = x;
         firma = '';
@@ -1528,56 +1542,50 @@
       aiuto.textContent = esigenzaCorrente ? '' : 'Non hai ancora scelto la tua esigenza: per ora vedi i giudizi per la carrozzina manuale. Tocca la tua esigenza qui sopra.';
       aiuto.hidden = !!esigenzaCorrente;
     }
+    /* Solo le voci che si sanno, una volta sola; quelle che mancano stanno in una riga in fondo (14 dicembre 2026) */
     box.textContent = '';
-    /* Luoghi da OpenStreetMap ancora senza misure: in evidenza cosa dice la mappa, invece di quattro «da verificare» */
-    if (soloOsm(p)) {
-      var fx = ', secondo ' + fonte(p);
-      var OSM_TXT = { yes: ['si', 'Sì' + fx], limited: ['parziale', 'In parte' + fx], no: ['no', 'No' + fx] };
-      [['Accesso in carrozzina', p.osm.wheelchair], ['Bagno accessibile', p.osm.toilets_wheelchair]].forEach(function (r) {
-        var st = OSM_TXT[r[1]] || ['nv', 'Non indicato'];
-        box.appendChild(el('li', { className: 'summary__item summary__item--' + st[0] }, [
-          icon(ICONA_STATO[st[0]]),
-          el('span', {}, [
-            el('span', { className: 'visually-hidden', text: PREFISSO_STATO[st[0]] }),
-            el('strong', { className: 'summary__name', text: r[0] }),
-            el('span', { className: 'summary__text', text: st[1] })
-          ])
-        ]));
-      });
-      box.appendChild(el('li', { className: 'summary__item summary__item--nv summary__item--wide' }, [
-        icon(ICONA_STATO.nv),
-        el('span', {}, [
-          el('strong', { className: 'summary__name', text: 'Misure da raccogliere' }),
-          el('span', { className: 'summary__text', text: 'Gradini, porta e bagno non li ha ancora misurati nessuno. Ci sei stato? Rispondi alle domande qui sotto.' })
-        ])
-      ]));
-      return;
-    }
-    var keys = ESIGENZE[e].sensi ? ESIGENZE[e].voci : ['ingresso', 'porta', 'piani', 'bagno'].concat(aPiedi(e) ? ['sedute'] : []);
-    keys.forEach(function (k) {
-      var v = voce(k);
-      var st = v.valuta(p, e);
-      if (k === 'porta' && st[0] === 'np') return;
+    function voceBreve(st, nome, nota) {
       box.appendChild(el('li', { className: 'summary__item summary__item--' + st[0] }, [
         icon(ICONA_STATO[st[0]]),
         el('span', {}, [
           el('span', { className: 'visually-hidden', text: PREFISSO_STATO[st[0]] }),
-          el('strong', { className: 'summary__name', text: v.nome }),
-          el('span', { className: 'summary__text', text: st[1] })
-        ])
-      ]));
-    });
-    var park = (p.facoltativi || {}).parcheggio || {};
-    if (park.posti === true && !ESIGENZE[e].sensi) {
-      box.appendChild(el('li', { className: 'summary__item summary__item--si' }, [
-        icon(ICONA_STATO.si),
-        el('span', {}, [
-          el('span', { className: 'visually-hidden', text: PREFISSO_STATO.si }),
-          el('strong', { className: 'summary__name', text: 'Parcheggio' }),
-          el('span', { className: 'summary__text', text: 'Posti riservati' + (park.distanza_m != null ? (park.distanza_m === 0 ? ' all\'ingresso' : ' a ' + park.distanza_m + ' m') : '') })
+          el('strong', { className: 'summary__name', text: nome }),
+          el('span', { className: 'summary__text', text: st[1] }),
+          nota ? el('span', { className: 'summary__text', text: nota }) : null
         ])
       ]));
     }
+    var mancano = [];
+    if (soloOsm(p) && !ESIGENZE[e].sensi) {
+      var bagno = OSM_BAGNO[p.osm.toilets_wheelchair];
+      if (bagno) voceBreve(bagno, 'Bagno', null);
+      mancano = ['gradini', 'porta'].concat(bagno ? [] : ['bagno']);
+    } else {
+      vociBreve(e).forEach(function (k) {
+        var v = voce(k);
+        var st = v.valuta(p, e);
+        if (k === 'porta' && st[0] === 'np') return;
+        if (st[0] === 'nv') mancano.push(v.nome.toLowerCase());
+        else voceBreve(st, v.nome, v.nota(p));
+      });
+    }
+    var park = (p.facoltativi || {}).parcheggio || {};
+    if (park.posti === true && !ESIGENZE[e].sensi) voceBreve(['si', parcheggioTxt(park)], 'Parcheggio', park.nota);
+    box.hidden = !box.children.length;
+    var riga = document.getElementById('summary-mancano');
+    if (riga) {
+      riga.hidden = !mancano.length;
+      riga.textContent = 'Non sappiamo ancora: ' + mancano.join(', ') + '.';
+    }
+  }
+
+  /* Le voci di «In breve»: sotto, nei dettagli, non si ripetono */
+  function vociBreve(e) {
+    return ESIGENZE[e].sensi ? ESIGENZE[e].voci : ['ingresso', 'porta', 'piani', 'bagno'].concat(aPiedi(e) ? ['sedute'] : []);
+  }
+
+  function parcheggioTxt(park) {
+    return 'Posti riservati' + (park.distanza_m != null ? (park.distanza_m === 0 ? ' all\'ingresso' : ' a ' + park.distanza_m + ' m') : '');
   }
 
   /* Scheda divisa per momento della visita: Entrare, Dentro, Bagno, Arrivare, Vista e udito, dettagli del tipo di
@@ -1614,14 +1622,16 @@
         return;
       }
       var dove = box[GRUPPI_VOCI[v.key]];
-      var riga = dove && rigaVoce(v, p, e);
+      /* solo le voci note e non già dette in «In breve» */
+      var giaDetta = vociBreve(e).indexOf(v.key) !== -1;
+      var riga = dove && !giaDetta && v.valuta(p, ESIGENZE[e].sensi ? 'cammino' : e)[0] !== 'nv' && rigaVoce(v, p, e);
       if (riga) dove.appendChild(riga);
       /* dopo la porta, com'è fatta e il pavimento */
       if (v.key === 'porta' && box.entrare) {
         var porta = { automatica: 'Automatica', manuale: 'Da aprire a mano', pesante: 'Pesante da aprire' }[f.porta_tipo];
         var pav = { liscio: 'Liscio', irregolare: 'Irregolare (sampietrini, legno, sabbia)', ghiaia: 'Ghiaia' }[f.pavimento];
-        if (p.misure.ingresso.porta_cm !== 0) box.entrare.appendChild(infoRow('Tipo di porta', porta ? ['info', porta] : ['nv', 'Da verificare']));
-        box.entrare.appendChild(infoRow('Pavimento', pav ? ['info', pav] : ['nv', 'Da verificare']));
+        if (porta && p.misure.ingresso.porta_cm !== 0) box.entrare.appendChild(infoRow('Tipo di porta', ['info', porta]));
+        if (pav) box.entrare.appendChild(infoRow('Pavimento', ['info', pav]));
       }
     });
     if (senses) {
@@ -1631,68 +1641,21 @@
 
     if (box.arrivare) {
       var park = f.parcheggio || {};
-      var parkSt = park.posti === true
-        ? ['si', 'Posti riservati' + (park.distanza_m != null ? (park.distanza_m === 0 ? ' all\'ingresso' : ' a ' + park.distanza_m + ' m') : '')]
-        : park.posti === false ? ['no', 'Nessun posto riservato vicino'] : ['nv', 'Da verificare'];
-      box.arrivare.appendChild(infoRow('Parcheggio', parkSt, park.nota));
+      /* i posti riservati, se ci sono, sono già in «In breve» */
+      if (park.posti === false) box.arrivare.appendChild(infoRow('Parcheggio', ['no', 'Nessun posto riservato vicino'], park.nota));
       var ass = f.assistenza || {};
-      box.arrivare.appendChild(infoRow('Assistenza del personale', ass.valore === true ? ['si', 'Disponibile'] : ass.valore === false ? ['no', 'Non disponibile'] : ['nv', 'Da verificare'], ass.nota));
+      if (ass.valore != null) box.arrivare.appendChild(infoRow('Assistenza del personale', ass.valore ? ['si', 'Disponibile'] : ['no', 'Non disponibile'], ass.nota));
     }
 
-    /* Riquadri in cui non si sa ancora niente: invece di tanti riquadri uguali e vuoti, uno solo
-       «Ancora da raccogliere» con i loro nomi e il link per proporre una correzione */
-    var vuoti = [];
-    var primo = null;
+    /* I riquadri senza niente dentro non si mostrano: quello che manca è già scritto in «In breve» */
     Object.keys(box).forEach(function (k) {
       var dl = box[k];
-      if (!dl) return;
-      var sezione = dl.closest('.detail__group') || dl.parentNode;
-      primo = primo || sezione;
-      var vuoto = !dl.querySelector('.status:not(.status--nv)');
-      sezione.hidden = vuoto;
-      if (vuoto) vuoti.push(sezione);
+      if (dl) (dl.closest('.detail__group') || dl.parentNode).hidden = !dl.children.length;
     });
-    var raccogliere = document.getElementById('detail-raccogliere');
-    if (primo && !raccogliere) {
-      raccogliere = el('section', { id: 'detail-raccogliere', className: 'detail__section detail__group detail__raccogliere', 'aria-labelledby': 'detail-raccogliere-title' });
-      primo.parentNode.insertBefore(raccogliere, primo);
-    }
-    if (raccogliere) {
-      raccogliere.textContent = '';
-      raccogliere.hidden = !vuoti.length;
-      if (vuoti.length) {
-        raccogliere.appendChild(el('h2', { id: 'detail-raccogliere-title', className: 'detail__h' }, [
-          el('span', { className: 'detail__h-icon' }, [icon('#icon-unknown')]), document.createTextNode('Ancora da raccogliere')
-        ]));
-        raccogliere.appendChild(el('ul', { className: 'detail__mancano', role: 'list' }, vuoti.map(function (s) {
-          var h = s.querySelector('.detail__h');
-          var ic = h && h.querySelector('.detail__h-icon svg');
-          return el('li', {}, [ic ? ic.cloneNode(true) : null, el('span', { text: h ? h.textContent.trim() : '' })]);
-        })));
-        raccogliere.appendChild(el('p', { className: 'place__meta', text: 'Nessuno ci ha ancora detto com\'è. Ci sei stato? Bastano le cose che ricordi.' }));
-        raccogliere.appendChild(el('a', {
-          className: 'btn btn--secondary btn--small',
-          href: config.reportHref ? config.reportHref(p) : 'mailto:ovunqueaccessibile@gmail.com?subject=' + encodeURIComponent('Correzione scheda: ' + p.nome + ', ' + p.citta + ' (' + p.id + ')')
-        }, [icon('#icon-edit'), document.createTextNode('Proponi una correzione')]));
-      }
-    }
-
-    /* Luoghi importati da OpenStreetMap: cosa dice la mappa, nella parte sulla provenienza dei dati */
-    var osmBox = document.getElementById('detail-osm');
-    if (osmBox) {
-      osmBox.textContent = '';
-      var osm = p.osm || null;
-      osmBox.hidden = !osm;
-      if (osm) {
-        var OSM_VAL = { yes: ['si', 'Sì'], limited: ['parziale', 'In parte'], no: ['no', 'No'] };
-        osmBox.appendChild(infoRow(fonte(p) + ': accesso in carrozzina', OSM_VAL[osm.wheelchair] || ['nv', 'Non indicato']));
-        osmBox.appendChild(infoRow(fonte(p) + ': bagno accessibile', OSM_VAL[osm.toilets_wheelchair] || ['nv', 'Non indicato']));
-      }
-    }
 
     /* Dettagli per tipo di luogo */
     var det = p.dettagli || {};
-    var keys = Object.keys(det).filter(function (k) { return DETTAGLI[k]; });
+    var keys = Object.keys(det).filter(function (k) { return DETTAGLI[k] && det[k] != null; });
     var detBox = document.getElementById('detail-specific');
     var detList = document.getElementById('detail-specific-list');
     detList.textContent = '';
@@ -1731,11 +1694,10 @@
       trust.appendChild(verificaNode(p));
       var dateBox = document.getElementById('detail-date');
       dateBox.textContent = v.livello === 'google'
-        ? 'Secondo Google Maps l\'ingresso è accessibile in sedia a rotelle (controllato il ' + formatDate(v.data) +
-          '). Nessuno di noi l\'ha ancora misurato: se ci sei stato, proponi una correzione con le misure. '
+        ? 'Dato di Google Maps del ' + formatDate(v.data) + '. Nessuno di noi l\'ha ancora misurato.'
         : v.livello === 'osm'
-        ? 'Dati di OpenStreetMap (© contributori di OpenStreetMap, licenza ODbL), importati il ' + formatDate(p.osm && p.osm.importato || v.data) +
-          '. Nessuno di noi li ha ancora controllati: se ci sei stato, proponi una correzione con le misure. '
+        ? 'Dati di OpenStreetMap (© contributori di OpenStreetMap, licenza ODbL) del ' + formatDate(p.osm && p.osm.importato || v.data) +
+          '. Nessuno di noi li ha ancora misurati. '
         : v.data
         ? (v.scaduta
           ? 'Ultima verifica: ' + formatDate(v.data) + '. Sono passati più di ' + SCADENZA_MESI + ' mesi: le informazioni potrebbero essere cambiate.'
@@ -1745,6 +1707,16 @@
         dateBox.appendChild(el('a', { href: 'https://www.openstreetmap.org/' + p.osm.ref, rel: 'noopener', target: '_blank' }, [
           document.createTextNode('Vedi il luogo su OpenStreetMap'), el('span', { className: 'visually-hidden', text: ' (si apre in una nuova scheda)' })
         ]));
+      }
+
+      /* Chi ha proposto la scheda o l'ultima correzione, solo dopo l'approvazione dei moderatori */
+      var autore = document.getElementById('detail-autore');
+      if (autore && config.autore) {
+        config.autore(p.id).then(function (a) {
+          if (!a || !a.nome) return;
+          autore.textContent = (a.tipo === 'nuovo' ? 'Segnalato da ' : 'Corretto da ') + a.nome + ', approvato il ' + formatDate(a.data);
+          autore.hidden = false;
+        }).catch(function () { /* senza nome la scheda va bene lo stesso */ });
       }
 
       initDirections(p);
@@ -1757,12 +1729,6 @@
       if (invito) {
         invito.hidden = !mancanti(p).length;
         invito.querySelector('a').href = 'app/luogo.html?id=' + encodeURIComponent(p.id) + '#veloce';
-      }
-
-      var fix = document.getElementById('detail-source-fix');
-      if (fix) {
-        fix.textContent = 'Qualcosa non torna o è cambiato? ';
-        fix.appendChild(el('a', { href: report.href, text: 'Proponi una correzione' }));
       }
 
       var per = document.getElementById('per-chi');
@@ -1786,7 +1752,6 @@
       if (map) {
         map.setView([p.lat, p.lng], 16);
         var marker = addMarker(map, p, null, true);
-        marker.openPopup();
         onEsigenza(function () {
           marker.setIcon(pinIcon(giudizio(p, esigenza()), p.verifica && p.verifica.livello));
           marker.setPopupContent(popupContent(p));

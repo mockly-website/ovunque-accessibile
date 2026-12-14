@@ -302,6 +302,8 @@
           throw err;
         });
       },
+      /* Chi ha proposto la scheda o l'ultima correzione approvata: { nome, tipo, data } oppure null */
+      placeAuthor: function (id) { return sb.rpc('autore_scheda', { p_id: id }).then(check); },
       searchPlaces: function (testo, categoria, max) {
         return sb.rpc('cerca_luoghi', { p_testo: testo, p_categoria: categoria || null, p_max: max || 200 }).then(check).then(conLuoghi);
       },

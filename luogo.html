@@ -17,12 +17,12 @@
   <link rel="stylesheet" href="assets/vendor/markercluster/MarkerCluster.css">
   <script src="assets/js/intro.js?v=d0242569"></script>
   <script src="assets/js/menu.js?v=1a7f68a1" defer></script>
-  <link rel="stylesheet" href="assets/css/sito.css?v=52f14834">
+  <link rel="stylesheet" href="assets/css/sito.css?v=127dbde1">
   <script src="assets/vendor/leaflet/leaflet.js" defer></script>
   <script src="assets/vendor/markercluster/leaflet.markercluster.js" defer></script>
-  <script src="app/assets/js/config.js?v=90a84c77" defer></script>
-  <script src="assets/js/oa-core.js?v=4b539f76" defer></script>
-  <script src="assets/js/sito.js?v=6caddfb8" defer></script>
+  <script src="app/assets/js/config.js?v=a3754ed4" defer></script>
+  <script src="assets/js/oa-core.js?v=554b216a" defer></script>
+  <script src="assets/js/sito.js?v=b653906b" defer></script>
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -122,6 +122,7 @@
             <noscript><p class="empty">Per vedere la scheda serve JavaScript attivo nel browser. Se non puoi attivarlo, scrivici a <a href="mailto:ovunqueaccessibile@gmail.com">ovunqueaccessibile@gmail.com</a>: ti mandiamo noi le informazioni.</p></noscript>
             <address id="detail-address" class="detail__address"></address>
             <p id="detail-trust" class="detail__trust"></p>
+            <p id="detail-autore" class="detail__autore" hidden></p>
             <p id="detail-intro" class="detail__intro"></p>
           </header>
 
@@ -146,15 +147,16 @@
 
             <section id="detail-summary" class="detail__section summary" aria-labelledby="summary-title">
               <div class="summary__top">
-                <h2 id="summary-title" class="summary__title">In breve</h2>
+                <h2 id="summary-title" class="visually-hidden">In breve</h2>
                 <div class="summary__per">
                   <label class="summary__per-label" for="per-chi">Valuto per</label>
                   <select class="select summary__select" id="per-chi" aria-describedby="per-chi-aiuto"><option value="manuale">Carrozzina manuale</option><option value="elettrica">Carrozzina elettrica</option><option value="cammino">Difficoltà a camminare</option></select>
                 </div>
               </div>
-              <ul id="summary-tutte" class="summary__tutte" role="list" aria-label="Giudizio per ogni esigenza"></ul>
               <p id="summary-verdict" class="summary__verdict"></p>
               <ul id="summary-list" class="summary__list" role="list"></ul>
+              <p id="summary-mancano" class="place__meta summary__mancano" hidden></p>
+              <ul id="summary-tutte" class="summary__tutte" role="list" aria-label="Giudizio per ogni esigenza"></ul>
               <p id="per-chi-aiuto" class="place__meta summary__help"></p>
               <p id="veloce-link" class="summary__cta" hidden><a class="btn btn--secondary btn--small" href="app/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-edit"/></svg>Ci sei stato? Rispondi a tre domande</a></p>
               <p id="per-chi-live" class="visually-hidden" role="status"></p>
@@ -183,25 +185,13 @@
             <section class="detail__section detail__source" aria-labelledby="source-title">
               <h2 id="source-title" class="detail__h"><span class="detail__h-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-shield"/></svg></span>Da dove arrivano le informazioni</h2>
               <p id="detail-date"></p>
-              <dl id="detail-osm" class="facts" hidden></dl>
-              <p id="detail-source-fix" class="place__meta"></p>
             </section>
           </div>
         </div>
 
-        <aside class="detail__side" aria-label="Posizione e legenda">
+        <aside class="detail__side" aria-label="Posizione e recensioni">
           <div id="detail-map" class="detail__map" role="region" aria-label="Posizione del luogo sulla mappa">
             <noscript><p class="map__fallback">La mappa ha bisogno di JavaScript.</p></noscript>
-          </div>
-          <div class="card">
-            <h2 class="h3">Come leggere la scheda</h2>
-            <ul class="legend" role="list">
-              <li><span class="status status--si"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-yes"/></svg>Accessibile</span></li>
-              <li><span class="status status--parziale"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-partial"/></svg>Accessibile in parte</span></li>
-              <li><span class="status status--no"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-no"/></svg>Non accessibile</span></li>
-              <li><span class="status status--nv"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-unknown"/></svg>Non ancora verificato</span></li>
-              <li><span class="status status--np"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-na"/></svg>Non previsto in questo luogo</span></li>
-            </ul>
           </div>
           <div class="card">
             <h2 class="h3">Recensioni</h2>

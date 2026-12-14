@@ -207,6 +207,7 @@
 
   /* ---------- 4. Avvio comune ---------- */
   OA.config.areaPlaces = api.areaPlaces;
+  OA.config.autore = api.placeAuthor;
   OA.config.searchPlaces = api.searchPlaces;
   OA.config.loadPlace = api.getPlace;
   OA.config.reportHref = function (p) { return 'segnala.html?id=' + encodeURIComponent(p.id); };

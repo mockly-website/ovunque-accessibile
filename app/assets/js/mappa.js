@@ -289,6 +289,12 @@
     ]);
     var foglio = el('section', { className: 'foglio', 'aria-label': 'Cerca e luoghi', 'data-altezza': 'basso' }, [maniglia, testa, corpo]);
     layout.insertBefore(foglio, layout.firstChild);
+    /* Safari di iOS 27 perde il legame con il modulo quando i campi si spostano: si rimette ora che sono in pagina */
+    [q, cerca && cerca.querySelector('button')].forEach(function (c) {
+      if (!c) return;
+      c.removeAttribute('form');
+      c.setAttribute('form', 'filters');
+    });
 
     /* --- pulsanti sulla mappa: Segnala e Legenda --- */
     var tasti = el('div', { className: 'mappa-tasti' });

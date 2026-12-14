@@ -57,6 +57,7 @@
       return leggi('places?select=' + COLONNE + '&id=eq.' + id + '&stato=in.(pubblicato,in-revisione)')
         .then(function (rows) { return rows[0] ? toPlace(rows[0]) : null; });
     };
+    window.OA.config.autore = function (id) { return rpc('autore_scheda', { p_id: id }); };
     /* Le correzioni si propongono dall'app (con le misure), non per email */
     window.OA.config.reportHref = function (p) { return 'app/segnala.html?id=' + encodeURIComponent(p.id); };
   }

@@ -736,7 +736,7 @@
         } else {
           document.title = 'Correzione: ' + p.nome + ' – Ovunque Accessibile';
           $('proposal-title').textContent = 'Proponi una correzione';
-          $('proposal-intro').textContent = 'Stai correggendo la scheda di «' + p.nome + '», ' + p.citta + '. Cambia solo quello che non va: i moderatori controllano ogni modifica prima di pubblicarla.';
+          $('proposal-intro').textContent = 'Stai correggendo la scheda di «' + p.nome + '», ' + p.citta + '. Cambia solo quello che non va: i moderatori controllano ogni modifica prima di pubblicarla. Se la pubblichiamo, sulla scheda compare il tuo nome pubblico.';
         }
         placeToForm(form, p);
         refreshConditional(form);

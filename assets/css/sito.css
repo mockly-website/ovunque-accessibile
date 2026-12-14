@@ -3039,6 +3039,11 @@ main > .section .locali-box--blu h2::after {
 }
 
 .pin__glyph {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   width: 1.25rem;
   height: 1.25rem;
   transform: rotate(45deg);
@@ -3910,12 +3915,25 @@ main > .section .locali-box--blu h2::after {
   margin-bottom: var(--space-xs);
 }
 
+/* Schede più semplici (14 dicembre 2026): prima il giudizio e quello che si sa, poi cosa manca, poi le altre esigenze */
+.summary__list[hidden],
+.summary__mancano[hidden],
+.detail__autore[hidden] { display: none; }
+
+.summary__mancano { margin: var(--space-sm) 0 0; }
+
+.detail__autore {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
 /* Una tessera per esigenza con il suo giudizio (17 novembre): sostituiscono il menu «Valuto per» */
 .summary__tutte {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-xs);
-  margin: 0 0 var(--space-md);
+  margin: var(--space-md) 0 0;
 }
 
 @media (min-width: 48em) {
@@ -3923,6 +3941,18 @@ main > .section .locali-box--blu h2::after {
 }
 
 .summary:has(.summary__tutte li) .summary__per { display: none; }
+
+/* Telefono: una riga per esigenza (icona, nome, giudizio) invece di tre riquadri alti */
+@media (max-width: 47.99em) {
+  .summary__tutte { grid-template-columns: minmax(0, 1fr); }
+
+  .summary .summary__tessera {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+  }
+}
 
 .summary__tessera {
   display: grid;

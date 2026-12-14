@@ -458,10 +458,9 @@
     $('badge-link').lastChild.textContent = sulPosto ? 'Bollino per la vetrina' : 'Scarica il codice QR per la vetrina';
     $('badge-link').querySelector('use').setAttribute('href', sulPosto ? '#icon-shield' : '#icon-qr');
     show($('owner-badge'), who.gestore || who.mod);
-    var jump = $('owner-jump');
     var g = who.owner;
 
-    /* «Sei il titolare?» in cima alla scheda: porta al riquadro in fondo e apre la richiesta */
+    /* Porta al riquadro «Sei il titolare?» in fondo e apre la richiesta */
     function goToCard() {
       var form = $('owner-new');
       if (!form.hidden) form.open = true;
@@ -469,14 +468,6 @@
       var target = !form.hidden ? $('o-titolare') : (!$('owner-login').hidden ? $('owner-login-link') : $('owner-title'));
       if (target === $('owner-title') && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
-    }
-    if (jump) {
-      if (g && g.stato === 'approvato') {
-        jump.href = 'locali.html?id=' + encodeURIComponent(p.id);
-        jump.lastChild.textContent = ' Il tuo locale ';
-      } else {
-        jump.addEventListener('click', function (ev) { ev.preventDefault(); goToCard(); });
-      }
     }
     /* Arrivo da «Per i locali → Gestisci»: dopo un attimo (foto, recensioni e mappa spostano la scheda) */
     if (params.get('gestisci')) setTimeout(goToCard, 600);
