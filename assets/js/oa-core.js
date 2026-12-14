@@ -319,7 +319,9 @@
   }
 
   function soloOsm(p) {
-    return !!(p.osm && p.verifica && (p.verifica.livello === 'osm' || p.verifica.livello === 'google') && p.misure.ingresso.gradini == null && p.misure.ingresso.rampa == null);
+    /* Vale anche quando una persona ha confermato il luogo senza contare i gradini: il giudizio resta, cambia solo il
+       livello (14 dicembre 2026, mappa a due livelli) */
+    return !!(p.osm && OSM_GIUDIZIO[p.osm.wheelchair] && p.misure.ingresso.gradini == null && p.misure.ingresso.rampa == null);
   }
 
   var cacheGiudizi = {};
@@ -372,7 +374,7 @@
   var FILTRI = {
     accessibile: function (p, e) { return giudizio(p, e) === 'si'; },
     ingresso: function (p, e) { return soloOsm(p) ? p.osm.wheelchair === 'yes' : valutaIngresso(p.misure.ingresso, fisica(e))[0] === 'si'; },
-    bagno: function (p, e) { return soloOsm(p) ? p.osm.toilets_wheelchair === 'yes' : valutaBagno(p.misure.bagno, fisica(e))[0] === 'si'; },
+    bagno: function (p, e) { return bagnoNoto(p, fisica(e))[0] === 'si'; },
     parcheggio: function (p) { return !!(p.facoltativi && p.facoltativi.parcheggio && p.facoltativi.parcheggio.posti); }
   };
 
@@ -565,9 +567,14 @@
   /* Voci della card: solo quelle che si sanno (14 dicembre 2026, richiesta dei titolari: schede più semplici).
      Per i luoghi senza misure il giudizio e la fonte sono già nelle etichette in alto: resta il bagno, se indicato */
   var OSM_BAGNO = { yes: ['si', 'Bagno accessibile'], limited: ['parziale', 'Bagno accessibile in parte'], no: ['no', 'Nessun bagno accessibile'] };
+  /* Il bagno raccolto da chi c'è stato vale più di quello indicato dalla fonte (Google, OpenStreetMap) */
+  function bagnoNoto(p, e) {
+    var st = valutaBagno(p.misure.bagno, e);
+    return st[0] === 'nv' && soloOsm(p) && OSM_BAGNO[p.osm.toilets_wheelchair] || st;
+  }
   function featuresNode(p, e, className) {
     var note;
-    if (soloOsm(p) && !ESIGENZE[e].sensi) {
+    if (soloOsm(p) && !ESIGENZE[e].sensi && valutaBagno(p.misure.bagno, e)[0] === 'nv') {
       note = [OSM_BAGNO[p.osm.toilets_wheelchair]].filter(Boolean).map(function (f) { return statusNode(f); });
     } else {
       note = ESIGENZE[e].card.map(function (k) {
@@ -668,7 +675,7 @@
     L.control.zoom({ zoomInTitle: 'Avvicina', zoomOutTitle: 'Allontana' }).addTo(map);
     /* crossOrigin: le immagini della mappa arrivano con CORS, così il service worker della web-app può tenerne una
        copia leggera per quando manca la connessione (con le risposte «opache» il browser conterebbe MB per ognuna) */
-    L.tileLayer(TILE_URL, { maxZoom: 19, attribution: ATTRIBUTION, crossOrigin: true }).addTo(map);
+    sfondoMappa(TILE_URL, { maxZoom: 19, attribution: ATTRIBUTION, crossOrigin: true }).addTo(map);
     map.attributionControl.setPrefix(false);
     map.on('popupopen', function (ev) {
       var close = ev.popup.getElement().querySelector('.leaflet-popup-close-button');
@@ -685,30 +692,73 @@
     return map;
   }
 
-  /* Segnaposto: colore + simbolo del giudizio (il significato non dipende solo dal colore) */
-  /* liv: livello della verifica. Sul posto = anello blu scuro; da OpenStreetMap = goccia più piccola con bordo
-     tratteggiato (17 novembre): si distinguono anche senza colori e senza aprire il segnaposto */
+  /* Sfondo (14 dicembre 2026): le immagini di OpenStreetMap ridipinte con i colori del marchio, più chiare e con meno
+     contrasto, così i segnaposto risaltano. Si fa qui, pixel per pixel, e non con i filtri CSS: quelli facevano vedere
+     le righe tra un riquadro e l'altro. Scuri verso il blu notte, acqua azzurra, il resto verso una carta calda. */
+  var CURVA = [];
+  (function () { for (var i = 0; i < 256; i++) CURVA[i] = Math.pow(i / 255, 0.7); })();
+  function ridipingi(d) {
+    for (var i = 0; i < d.length; i += 4) {
+      var r = d[i], v = d[i + 1], b = d[i + 2];
+      var luce = 0.3 * r + 0.59 * v + 0.11 * b;
+      var acqua = Math.max(0, Math.min(1, (b - r - 12) / 36)) * (luce > 150 ? 1 : 0);
+      var sat = 0.78 + 0.3 * acqua;
+      /* Iconcine e nomi dei negozi (piccoli, scuri e molto colorati): schiariti, così i nostri segni risaltano */
+      var vivo = (1 - acqua) * Math.max(0, Math.min(1, (Math.max(r, v, b) - Math.min(r, v, b) - 40) / 50)) *
+        Math.max(0, Math.min(1, (200 - luce) / 40));
+      r = luce + (r - luce) * sat; v = luce + (v - luce) * sat; b = luce + (b - luce) * sat;
+      r += (240 - r) * 0.5 * vivo; v += (240 - v) * 0.5 * vivo; b += (240 - b) * 0.5 * vivo;
+      d[i] = 40 + (254 - 40) * CURVA[Math.max(0, Math.min(255, r | 0))];
+      d[i + 1] = 58 + (252 - 58) * CURVA[Math.max(0, Math.min(255, v | 0))];
+      d[i + 2] = 88 + (246 + 9 * acqua - 88) * CURVA[Math.max(0, Math.min(255, b | 0))];
+    }
+  }
+  function sfondoMappa(url, opts) {
+    var Sfondo = L.TileLayer.extend({
+      createTile: function (coords, done) {
+        var tela = document.createElement('canvas');
+        var img = new Image();
+        tela.width = tela.height = 256;
+        tela.complete = true;   /* Leaflet lo chiede alle immagini: senza, butterebbe i riquadri vecchi mentre si zooma */
+        tela.setAttribute('role', 'presentation');
+        img.crossOrigin = 'anonymous';
+        img.onload = function () {
+          var c = tela.getContext('2d', { willReadFrequently: true });
+          c.drawImage(img, 0, 0, 256, 256);
+          try {
+            var px = c.getImageData(0, 0, 256, 256);
+            ridipingi(px.data);
+            c.putImageData(px, 0, 0);
+          } catch (e) { /* il browser non lascia leggere i pixel: resta la cartina con i suoi colori */ }
+          done(null, tela);
+        };
+        img.onerror = function () { done(new Error('riquadro'), tela); };
+        img.src = this.getTileUrl(coords);
+        return tela;
+      }
+    });
+    return new Sfondo(url, opts);
+  }
+
+  /* Segnaposto (14 dicembre 2026): due regole, che valgono anche senza vedere i colori.
+     Forma e simbolo = si entra? Tondo con la spunta: sì. Rombo con il trattino: in parte.
+     Pieno o vuoto = è controllato? Pieno e grande: da una persona. Bianco e piccolo: dato di Google o OpenStreetMap. */
   function pinIcon(g, liv) {
     return L.divIcon({
-      className: 'pin pin--' + g + (liv === 'sul-posto' ? ' pin--verificato' : esterno(liv) ? ' pin--osm' : ''),
+      className: 'pin pin--' + g + (esterno(liv) ? ' pin--osm' : ''),
       iconSize: null,
       html: '<span class="pin__drop"><svg class="pin__glyph" aria-hidden="true" focusable="false"><use href="' + ICONA_STATO[g] + '"/></svg></span>'
     });
   }
 
   /* Cerchio con il numero dei luoghi (gruppi di segnaposto e zone) */
-  /* si: quanti sono accessibili per l'esigenza scelta (solo nei gruppi di segnaposto, non nelle zone): pallino verde
-     con la spunta e il numero (21 novembre 2026) */
-  function iconaGruppo(n, si) {
+  function iconaGruppo(n) {
     var t = n.toLocaleString('it-IT');
-    var conSi = typeof si === 'number';
+    var lato = n > 999 ? 56 : n > 99 ? 50 : n > 9 ? 46 : 42;
     return L.divIcon({
       className: 'cluster' + (n > 999 ? ' cluster--tanti' : ''),
-      iconSize: L.point(48, 48),
-      html: '<span aria-hidden="true">' + t + '</span>' +
-        (conSi && si > 0 ? '<span class="cluster__si" aria-hidden="true">✓' + si.toLocaleString('it-IT') + '</span>' : '') +
-        '<span class="visually-hidden">' + t + ' luoghi in questa zona' +
-        (conSi ? ', ' + (si === 1 ? '1 accessibile' : si.toLocaleString('it-IT') + ' accessibili') : '') + ': premi per avvicinarti</span>'
+      iconSize: L.point(lato, lato),
+      html: '<span aria-hidden="true">' + t + '</span><span class="visually-hidden">' + t + ' luoghi in questa zona: premi per avvicinarti</span>'
     });
   }
 
@@ -721,12 +771,11 @@
     L.MarkerCluster.mergeOptions({ keyboard: false });
     return L.markerClusterGroup({
       showCoverageOnHover: false,
-      maxClusterRadius: 48,
+      maxClusterRadius: zone ? 66 : 48,   /* le zone hanno dischi più larghi: più distanza, così non si coprono */
       spiderfyDistanceMultiplier: 1.6,
       iconCreateFunction: function (cluster) {
         if (zone) return iconaGruppo(cluster.getAllChildMarkers().reduce(function (s, m) { return s + m.options.n; }, 0));
-        var figli = cluster.getAllChildMarkers();
-        return iconaGruppo(cluster.getChildCount(), figli.filter(function (m) { return m._oaG === 'si'; }).length);
+        return iconaGruppo(cluster.getChildCount());
       }
     });
   }
@@ -750,7 +799,7 @@
     var g = giudizio(p, esigenza());
     var marker = L.marker([p.lat, p.lng], {
       icon: pinIcon(g, p.verifica && p.verifica.livello),
-      title: p.nome + ', ' + p.citta + ': ' + GIUDIZIO[g].toLowerCase(),
+      title: p.nome + ', ' + p.citta + ': ' + GIUDIZIO[g].toLowerCase() + (esterno(p.verifica && p.verifica.livello) ? ', non ancora controllato' : ', controllato da una persona'),
       keyboard: !!focusable,
       riseOnHover: true
     });
@@ -1243,6 +1292,12 @@
       var tutti = (ricerca || area).luoghi.filter(function (p) { return matches(p, cat, filters, e); });
       var vista = !ricerca && map ? areaVisibile(map) : null;
       var found = vista ? tutti.filter(function (p) { return vista.contains([p.lat, p.lng]); }) : tutti.slice();
+      /* Ho scritto il nome di un comune: prima i suoi luoghi, e la mappa si apre lì. Dopo, gli altri risultati
+         (per esempio una «Via Oristano» in un'altra città), che restano in elenco e sulla mappa */
+      var nelComune = ricerca && q ? tutti.filter(function (p) { return normalize(p.citta).trim() === normalize(q).replace(/\s+/g, ' '); }) : [];
+      if (nelComune.length) {
+        found = nelComune.concat(tutti.filter(function (p) { return nelComune.indexOf(p) === -1; }));
+      }
       var km = {};
       if (origin) {
         found.forEach(function (p) { km[p.id] = distanceKm(origin, p); });
@@ -1276,7 +1331,7 @@
             /* Nell'app il pannello (stile Mappe) copre una parte della mappa: i luoghi restano nella parte libera.
                Telefono: pannello in basso (a metà schermo dopo la ricerca); tablet e computer: colonna a sinistra. */
             var mg = margini(40);
-            map.fitBounds(L.latLngBounds(tutti.map(function (p) { return [p.lat, p.lng]; })),
+            map.fitBounds(L.latLngBounds((nelComune.length ? nelComune : tutti).map(function (p) { return [p.lat, p.lng]; })),
               { paddingTopLeft: mg.tl, paddingBottomRight: mg.br, maxZoom: 14 });
           } else {
             italia(map);
@@ -1535,7 +1590,7 @@
     verdict.appendChild(el('span', {}, [
       el('strong', { text: GIUDIZIO[g] }),
       el('span', { className: 'summary__who', text: ' per ' + ESIGENZE[e].nome.toLowerCase() +
-        (soloOsm(p) && g !== 'nv' ? ', secondo ' + fonte(p) : '') })
+        (soloOsm(p) && g !== 'nv' && esterno(p.verifica && p.verifica.livello) ? ', secondo ' + fonte(p) : '') })
     ]));
     var aiuto = document.getElementById('per-chi-aiuto');
     if (aiuto) {
@@ -1557,9 +1612,14 @@
     }
     var mancano = [];
     if (soloOsm(p) && !ESIGENZE[e].sensi) {
-      var bagno = OSM_BAGNO[p.osm.toilets_wheelchair];
-      if (bagno) voceBreve(bagno, 'Bagno', null);
-      mancano = ['gradini', 'porta'].concat(bagno ? [] : ['bagno']);
+      mancano = ['gradini'];
+      vociBreve(e).forEach(function (k) {
+        if (k === 'ingresso') return;
+        var v = voce(k);
+        var st = k === 'bagno' ? bagnoNoto(p, e) : v.valuta(p, e);
+        if (st[0] !== 'nv') { if (k !== 'porta' || st[0] !== 'np') voceBreve(st, v.nome, v.nota(p)); }
+        else if (k === 'porta' || k === 'bagno') mancano.push(k);
+      });
     } else {
       vociBreve(e).forEach(function (k) {
         var v = voce(k);

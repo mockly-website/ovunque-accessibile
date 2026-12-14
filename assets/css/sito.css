@@ -2996,32 +2996,12 @@ main > .section .locali-box--blu h2::after {
   filter: none;   /* 24 novembre 2026: i filtri sulle immagini della mappa facevano vedere le righe tra un riquadro e l'altro */
 }
 
-/* Nei gruppi di segnaposto: quanti sono accessibili (pallino verde in alto a destra) */
-/* niente position qui: i gruppi sono segnaposto di Leaflet, già absolute (relative li spostava, «in Egitto») */
-
-.cluster__si {
-  position: absolute;
-  top: -0.45rem;
-  right: -0.7rem;
-  min-width: 1.6rem;
-  padding: 0.1rem 0.35rem;
-  border: 2px solid #ffffff;
-  border-radius: 999px;
-  background: #1d5b35;
-  color: #ffffff;
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  white-space: nowrap;
-}
-
 /* Segnaposto: goccia con il simbolo del giudizio (divIcon di Leaflet).
    Il contenitore lo posiziona Leaflet con transform: rotazione e zoom solo sull'elemento interno. */
 .pin {
-  width: 2.5rem !important;
-  height: 2.5rem !important;
-  margin: -2.75rem 0 0 -1.25rem !important;
+  width: 2.875rem !important;
+  height: 2.875rem !important;
+  margin: -3.4rem 0 0 -1.4375rem !important;
 }
 
 .pin__drop {
@@ -3044,8 +3024,8 @@ main > .section .locali-box--blu h2::after {
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.4rem;
+  height: 1.4rem;
   transform: rotate(45deg);
 }
 
@@ -3053,52 +3033,37 @@ main > .section .locali-box--blu h2::after {
    usano ancora i colori scuri. Simbolo bianco sul colore almeno 3:1 (WCAG 1.4.11). */
 :root { --pin-si: #12a150; --pin-parziale: #e06a00; --pin-no: #dc2626; --pin-nv: #6b7280; }
 
-.pin--si .pin__drop, .map-legend__dot.pin--si { background: var(--pin-si); }
+.pin--si .pin__drop { background: var(--pin-si); }
 
-.pin--parziale .pin__drop, .map-legend__dot.pin--parziale { background: var(--pin-parziale); }
+.pin--parziale .pin__drop { background: var(--pin-parziale); }
 
-.pin--no .pin__drop, .map-legend__dot.pin--no { background: var(--pin-no); }
+.pin--no .pin__drop { background: var(--pin-no); }
 
-.pin--nv .pin__drop, .map-legend__dot.pin--nv { background: var(--pin-nv); }
+.pin--nv .pin__drop { background: var(--pin-nv); }
 
-.pin--verificato .pin__drop {
-  box-shadow: 0 0 0 3px var(--color-navy), 0 4px 10px rgba(22, 40, 65, 0.35);
-}
+/* In parte: rombo, come i cartelli di attenzione */
+.pin--parziale .pin__drop { border-radius: 0.5rem 0.5rem 0.5rem 0; transform: rotate(-45deg) scale(0.88); }
+
+/* Non ancora controllato (Google, OpenStreetMap): bianco, piccolo, centrato sul punto. L'area da toccare resta di 2,5rem */
+.pin--osm { width: 2.5rem !important; height: 2.5rem !important; margin: -1.25rem 0 0 -1.25rem !important; }
 
 .pin--osm .pin__drop {
-  border-style: dashed;
-  transform: rotate(-45deg) scale(0.82);
-}
-
-.map-legend__dot--verificato { box-shadow: 0 0 0 2px var(--color-white), 0 0 0 4px var(--color-navy); }
-
-/* Verificati sul posto: oltre all'anello blu, una stellina in alto a destra, così non si confondono con i
-   segnaposto «Accessibile» semplici (24 novembre 2026, richiesta dei titolari) */
-.pin--verificato::after,
-.map-legend__dot--verificato::after {
-  content: "★";
-  position: absolute;
-  top: -0.3rem;
-  right: -0.35rem;
-  display: grid;
-  place-items: center;
-  width: 1.3rem;
-  height: 1.3rem;
-  border: 2px solid #162841;
+  width: 2.125rem;
+  height: 2.125rem;
+  margin: 0.1875rem;
+  border-width: 4px;
   border-radius: 50%;
-  background: #ffc21a;         /* stella dorata: non si confonde con il verde di «Accessibile» */
-  color: #162841;
-  font-size: 0.8rem;
-  line-height: 1;
+  background: var(--color-white) !important;
+  box-shadow: 0 0 0 2px var(--color-white), 0 2px 6px 2px rgba(22, 40, 65, 0.4);
+  transform: none;
 }
 
-.map-legend__dot--verificato::after { top: -0.55rem; right: -0.6rem; width: 1.15rem; height: 1.15rem; font-size: 0.7rem; }
-
-/* anello e trattini stanno fuori dal pallino: un po' di spazio prima della scritta */
-.map-legend__dot--verificato,
-.map-legend__dot--osm { margin-inline: 0.25rem 0.4rem; }
-
-.map-legend__dot--osm { transform: scale(0.85); outline: 2px dashed var(--color-navy); outline-offset: 2px; }
+.pin--osm .pin__glyph { width: 1.25rem; height: 1.25rem; stroke-width: 4; transform: none; }
+.pin--osm.pin--si .pin__drop { border-color: #0b7a3b; color: #0b7a3b; }
+.pin--osm.pin--parziale .pin__drop { border-color: #b34700; border-radius: 0.3rem; color: #b34700; transform: rotate(-45deg) scale(0.86); }
+.pin--osm.pin--parziale .pin__glyph { transform: rotate(45deg); }
+.pin--osm.pin--no .pin__drop { border-color: #b91c1c; color: #b91c1c; }
+.pin--osm.pin--nv .pin__drop { border-color: #4a5568; color: #4a5568; }
 
 .pin:focus-visible {
   outline: none;
@@ -3111,26 +3076,32 @@ main > .section .locali-box--blu h2::after {
   transform: rotate(-45deg) scale(1.2);
 }
 
+.pin--osm.is-active .pin__drop,
+.pin--osm:focus-visible .pin__drop { transform: scale(1.35); }
+
+.pin--osm.pin--parziale.is-active .pin__drop,
+.pin--osm.pin--parziale:focus-visible .pin__drop { transform: rotate(-45deg) scale(1.2); }
+
 .pin.is-active {
   z-index: 1000 !important;
 }
 
-/* Gruppi di luoghi vicini */
+/* Gruppi di luoghi vicini: disco blu notte con il numero */
 .cluster {
   display: grid;
   place-items: center;
-  border: 3px solid var(--color-white);
+  border: 5px solid var(--color-white);
   border-radius: 50%;
   background: var(--color-navy);
   color: var(--color-white);
   font-family: var(--font-heading);
-  font-size: 1.15rem;
-  box-shadow: 0 0 0 6px rgba(22, 40, 65, 0.18), 0 4px 10px rgba(22, 40, 65, 0.3);
+  font-size: 1.1rem;
+  box-shadow: 0 0 0 1px rgba(22, 40, 65, 0.35), 0 4px 12px rgba(22, 40, 65, 0.3);
 }
 
 /* Zone con più di mille luoghi (mappa lontana): il numero resta dentro il cerchio */
 .cluster--tanti {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 .cluster:focus-visible {
@@ -3138,37 +3109,37 @@ main > .section .locali-box--blu h2::after {
   outline-offset: 4px;
 }
 
-/* Legenda sotto la mappa */
+/* Legenda: tre righe, ognuna con il segno vero della mappa e una frase (14 dicembre 2026) */
 .map-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2xs) var(--space-md);
-  margin-top: var(--space-sm);
+  display: grid;
+  margin: var(--space-sm) 0 0;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  color: var(--color-navy);
   font-size: var(--text-sm);
-  font-weight: 700;
+  line-height: 1.35;
+  list-style: none;
 }
 
 .map-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.map-legend__dot {
-  position: relative;
-  flex: none;               /* con il testo su due righe il pallino non si schiaccia */
   display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
-  color: var(--color-white);
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  gap: var(--space-xs);
+  align-items: center;
+  margin: 0;
+  padding: var(--space-sm) 0;
 }
 
-.map-legend__dot .icon {
-  width: 1rem;
-  height: 1rem;
-}
+.map-legend li + li { border-top: 1px solid var(--color-line); }
+
+.map-legend__segni { display: flex; align-items: center; justify-content: center; }
+.map-legend__testo strong { display: block; font-size: 1.125rem; line-height: 1.25; }
+
+/* gli stessi segnaposto della mappa, alla stessa misura */
+.map-legend .pin { position: static; display: block; flex: none; margin: 0 !important; }
+.map-legend .pin--osm + .pin--osm { margin-left: 0.25rem !important; }
 
 /* Pulsanti sulla mappa */
 .map-tools {
@@ -3318,6 +3289,15 @@ main > .section .locali-box--blu h2::after {
   height: var(--target-min) !important;
   line-height: var(--target-min) !important;
   color: var(--color-navy);
+}
+
+/* Zoom: stessa famiglia dei tasti tondi accanto */
+.leaflet-touch .leaflet-bar.leaflet-control-zoom,
+.leaflet-bar.leaflet-control-zoom {
+  border: var(--border-control) solid var(--color-navy);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
 @media (prefers-reduced-motion: no-preference) {

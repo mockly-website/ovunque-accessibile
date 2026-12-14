@@ -18,13 +18,13 @@
   <link rel="stylesheet" href="../assets/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="../assets/vendor/markercluster/MarkerCluster.css">
   <script src="../assets/js/intro.js?v=d0242569"></script>
-  <link rel="stylesheet" href="../assets/css/sito.css?v=127dbde1">
-  <link rel="stylesheet" href="assets/css/app.css?v=57e2abdf">
+  <link rel="stylesheet" href="../assets/css/sito.css?v=2772a3e2">
+  <link rel="stylesheet" href="assets/css/app.css?v=0980603d">
   <script src="assets/js/config.js?v=a3754ed4" defer></script>
   <script src="assets/vendor/supabase/supabase.js?v=2.117.3" defer></script>
   <script src="../assets/vendor/leaflet/leaflet.js" defer></script>
   <script src="../assets/vendor/markercluster/leaflet.markercluster.js" defer></script>
-  <script src="../assets/js/oa-core.js?v=554b216a" defer></script>
+  <script src="../assets/js/oa-core.js?v=e533f70c" defer></script>
   <script src="assets/js/api.js?v=d9c1d5a2" defer></script>
   <script src="assets/js/app.js?v=a4b2a043" defer></script>
   <script src="assets/js/mappa.js?v=0edf7c2e" defer></script>
@@ -191,11 +191,19 @@
           <div id="explore-map" class="map" role="region" aria-label="Mappa dei luoghi trovati">
             <noscript><p class="map__fallback">La mappa ha bisogno di JavaScript.</p></noscript>
           </div>
-          <ul class="map-legend" role="list" aria-label="Legenda dei segnaposto">
-            <li><span class="map-legend__dot pin--si"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-yes"/></svg></span>Accessibile</li>
-            <li><span class="map-legend__dot pin--parziale"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-partial"/></svg></span>In parte</li>
-            <li><span class="map-legend__dot map-legend__dot--verificato pin--si"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-yes"/></svg></span>Verificato sul posto da noi</li>
-            <li><span class="map-legend__dot map-legend__dot--osm pin--nv"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-unknown"/></svg></span>Da verificare</li>
+          <ul class="map-legend" role="list" aria-label="Legenda della mappa">
+            <li>
+              <span class="map-legend__segni" aria-hidden="true"><span class="pin pin--si"><span class="pin__drop"><svg class="pin__glyph" focusable="false"><use href="#icon-yes"/></svg></span></span></span>
+              <span class="map-legend__testo"><strong>Accessibile</strong> Nessun ostacolo segnalato.</span>
+            </li>
+            <li>
+              <span class="map-legend__segni" aria-hidden="true"><span class="pin pin--parziale"><span class="pin__drop"><svg class="pin__glyph" focusable="false"><use href="#icon-partial"/></svg></span></span></span>
+              <span class="map-legend__testo"><strong>Accessibile in parte</strong> C'è qualche ostacolo, o manca qualche informazione.</span>
+            </li>
+            <li>
+              <span class="map-legend__segni" aria-hidden="true"><span class="pin pin--osm pin--si"><span class="pin__drop"><svg class="pin__glyph" focusable="false"><use href="#icon-yes"/></svg></span></span><span class="pin pin--osm pin--parziale"><span class="pin__drop"><svg class="pin__glyph" focusable="false"><use href="#icon-partial"/></svg></span></span></span>
+              <span class="map-legend__testo"><strong>Bianco: da controllare</strong> Dato preso da internet, non ancora confermato da una persona.</span>
+            </li>
           </ul>
           <p id="map-status" class="map-avviso" role="status"></p>
           <p class="map__note">La mappa mostra gli stessi luoghi dell'elenco. Con la tastiera usa l'elenco: ogni luogo ha il pulsante «Mostra sulla mappa». Sulla mappa le frecce la spostano e + e − cambiano lo zoom.</p>

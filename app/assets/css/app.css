@@ -3879,15 +3879,15 @@ img.review__avatar {
 
 .mappa-tasti .map-legend {
   display: grid;
-  gap: var(--space-2xs);
-  max-width: min(18rem, calc(100vw - 2rem));
+  width: min(21rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 23rem);
+  overflow-y: auto;
   margin: 0;
-  padding: var(--space-sm) var(--space-md);
+  padding: 0 var(--space-md);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-white);
   box-shadow: var(--shadow-md);
-  font-size: 0.9rem;
 }
 
 .mappa-tasti .map-legend[hidden] { display: none; }
@@ -4035,16 +4035,6 @@ button.menu-list__link--toggle {
     width: max-content;
   }
 }
-
-/* legenda dell'«i»: pallini in una colonna fissa, testi tutti allineati */
-.mappa-tasti .map-legend li {
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-xs);
-  margin: 0;
-}
-.mappa-tasti .map-legend .map-legend__dot { justify-self: center; margin: 0; }
 
 /* scelta iniziale «Come ti muovi?»: la terza esigenza, da sola sull'ultima riga, sta al centro */
 .app .needs--ask .needs__options > .needs__option:last-child:nth-child(odd),
